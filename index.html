@@ -95,6 +95,23 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <div id="dres" hidden><p class="soft" id="dinfo"></p><div class="grid" id="dgrid"></div></div>
 </section>
 
+<style>
+#v-add select{margin-bottom:12px}
+#an{height:72px;font-size:32px;font-weight:700;text-align:center;border:2px solid var(--act)}
+#v-add .two{margin:14px 0}
+#one{display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:center;padding:14px;margin-bottom:18px}
+#one strong{font-size:22px;line-height:1.15;display:block}#one .p{font-size:30px}#one .btn{width:100%;margin-top:10px}
+</style>
+<section class="view" id="v-add" hidden>
+<div class="head"><h1 style="grid-column:2">Ajouter une carte</h1></div>
+<select id="aext" aria-label="Extension"><option value="">Toutes les extensions</option></select>
+<input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
+<p class="soft sm" id="ahelp"></p>
+<div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
+<p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div>
+</section>
+<input id="shot" type="file" accept="image/*" capture="environment" hidden>
+
 <nav id="nav" aria-label="Navigation"></nav>
 <div id="toast" role="status" hidden></div>
 
@@ -212,14 +229,14 @@ async function refresh(force){
 }
 
 /* ---------- navigation ---------- */
-const tabs=[['col','s','Cartes'],['liv','k','Livres'],['dec','l','Découvrir'],['scan','v','Scanner']];
+const tabs=[['col','s','Cartes'],['liv','k','Livres'],['dec','l','Découvrir'],['add','v','Ajouter']];
 let tab='col';
 $('nav').innerHTML=tabs.map(([i,s,n])=>`<button data-go="${i}"><svg class="i"><use href="#${s}"/></svg>${n}</button>`).join('');
 function go(t){
-  if(t==='scan')return openScan();
-  tab=t;for(const x of['col','liv','dec'])$('v-'+x).hidden=x!==t;
+  if(t==='scan')t='add';
+  tab=t;for(const x of['col','liv','dec','add'])$('v-'+x).hidden=x!==t;
   for(const b of $('nav').children)b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
-  scrollTo(0,0);({col,liv:livres,dec:discover})[t]();
+  scrollTo(0,0);({col,liv:livres,dec:discover,add:addView})[t]();
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);const c=e.target.closest('[data-card]');if(c)sheet(c.dataset.card,c.dataset.k)});
 
@@ -277,7 +294,7 @@ ${o?`<select id="book" aria-label="Ranger dans un livre"><option value="">Ranger
   };
   paint();
 }
-function after(){tab==='col'?col():tab==='liv'?livres():setId&&openSet(setId)}
+function after(){tab==='col'?col():tab==='liv'?livres():tab==='dec'&&setId&&openSet(setId)}
 
 /* ---------- livres ---------- */
 let bid=null;
@@ -509,6 +526,66 @@ $('file').onchange=async e=>{
     const m=mode;mode=1;paused=false;await found(r);mode=m;
   }catch{resume();hint('Photo illisible ou pas de connexion.')}finally{URL.revokeObjectURL(u)}
 };
+
+/* ---------- ajouter : numéro, texte scanné par l'iPhone, ou photo ---------- */
+let aseq=0;
+const ahelp=()=>$('ahelp').textContent=$('aext').value?'Extension choisie : tape seulement le numéro, comme 31.':'Touche le champ, puis « Scanner du texte », et vise le numéro en bas de la carte. Ou tape-le.';
+async function addView(){
+  ahelp();if($('aext').length>1)return;
+  try{const s=await index();$('aext').innerHTML='<option value="">Toutes les extensions</option>'+s.map(e=>`<optgroup label="${esc(e.name)}">${e.sets.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>`).join('');$('aext').value=S.ext||'';if(!$('aext').value)$('aext').value='';ahelp()}
+  catch{$('as').textContent='Pas de connexion à TCGdex. Rouvre cet onglet une fois connecté.'}
+}
+$('aext').onchange=()=>{S.ext=$('aext').value;save();ahelp();if($('an').value)lookup()};
+const clearAdd=()=>{$('one').hidden=true;$('ag').innerHTML=''};
+async function lookup(){
+  const me=++aseq,q=$('an').value.trim(),x=$('aext').value;clearAdd();$('as').textContent='';if(!q)return;
+  try{
+    let l=[],ps=parse(q);const only=q.match(/^\s*([a-z]{0,4})\s?(\d{1,3})\s*$/i);
+    if(x&&(ps.length||only)){const n=ps[0]?.n||only[1]+only[2],d=await get('sets/'+encodeURIComponent(x)),L=(n.match(/^[a-z]+/i)||[''])[0].toUpperCase();
+      l=d.cards.filter(c=>num(c.localId)===num(n)&&(c.localId.match(/^[a-z]+/i)||[''])[0].toUpperCase()===L)}
+    else if(ps.length){const h=norm(q).split(' ');for(const p of ps)for(const c of await resolve(p))if(!l.some(y=>y.id===c.id))l.push(c);const e=l.filter(c=>c.abbr&&h.includes(norm(c.abbr)));if(e.length)l=e}
+    else if(only&&!only[1]){$('as').textContent='Ajoute le total, comme '+q+'/084, ou choisis l’extension au-dessus.';return}
+    else if(/\p{L}{3}/u.test(q))l=(await byName(q)).filter(c=>!x||c.id.startsWith(x+'-')).slice(0,60);
+    else if(q.length<5)return;
+    if(me===aseq)await offer(l,'Aucune carte pour « '+q+' ».');
+  }catch{if(me===aseq)$('as').textContent='Recherche impossible. Vérifie ta connexion.'}
+}
+let at;$('an').addEventListener('input',()=>{clearTimeout(at);at=setTimeout(lookup,300)});
+$('an').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(at);lookup();$('an').blur()}});
+async function offer(l,none){
+  const me=aseq;clearAdd();if(!l.length){$('as').textContent=none;return}
+  if(l.length>1){$('as').textContent=l.length+' cartes possibles, touche la bonne :';$('ag').innerHTML=l.map(c=>tile(c).replace('data-card','data-one')).join('');
+    $('ag').querySelectorAll('[data-one]').forEach(b=>b.onclick=()=>one(b.dataset.one));return}
+  await one(l[0].id,me);
+}
+async function one(id,me=++aseq){
+  $('as').textContent='Chargement de la carte…';let c;try{c=await get('cards/'+encodeURIComponent(id))}catch{if(me===aseq)$('as').textContent='Carte indisponible. Vérifie ta connexion.';return}
+  if(me!==aseq)return;clearAdd();$('as').textContent='';let v=versions(c)[0];
+  const paint=()=>{const p=quote(c,v).p,o=S.cards.find(x=>x.k===c.id+'|'+v);
+    $('one').innerHTML=`<button data-card="${esc(c.id)}" aria-label="Voir la fiche">${im(c)}</button><div><strong>${esc(c.name)}</strong><span class="soft">${esc(c.set?.name)} · ${esc(c.localId)}${o?'<br>Déjà ×'+o.q:''}</span><div class="p">${p==null?'Sans cote':eur(p)}</div>${versions(c).length>1?`<div class="chips">${versions(c).map(x=>`<button data-v="${x}" aria-pressed="${x===v}">${V[x]}</button>`).join('')}</div>`:''}<button class="btn go" id="oadd">Ajouter</button></div>`;
+    $('one').hidden=false;$('one').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{v=b.dataset.v;paint()});
+    $('oadd').onclick=()=>{add(c,v);toast(c.name+' ajoutée');aseq++;clearAdd();$('as').textContent='';$('an').value='';$('an').focus()}};
+  paint();
+}
+/* photo prise par l'appareil photo de l'iPhone : bien plus nette que la vidéo, carte cherchée partout dans l'image */
+async function readPhoto(f){
+  const u=URL.createObjectURL(f);
+  try{const i=new Image;i.src=u;await i.decode();const k=Math.min(1,4000/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+    const w=c.width,h=c.height;let all=[],up='';
+    const top=async()=>{if(!up)for(let y=0;y<.5;y+=.11)up+=' '+await text(crop(c,0,h*y,w,h*.14,1800,1));return up};
+    for(const m of[1,0]){for(let y=.88;y>=.4;y-=.08){
+        const t=await text(crop(c,0,h*y,w,h*.12,2000,m)),ps=parse(t);if(ps[0])seen=ps[0].n+(ps[0].t?'/'+ps[0].t:'');
+        for(const p of ps)for(const x of await resolve(p))if(!all.some(z=>z.id===x.id))all.push({...x,lo:t})}
+      if(all.length)break}
+    if(all.length){const t=await top();for(const x of all)x.s=like(x.name,t)+(x.abbr&&norm(x.lo).split(' ').includes(norm(x.abbr))?.6:0);all.sort((a,b)=>b.s-a.s);
+      if(all[0].s>=.6&&all[0].s-(all[1]?.s||0)>=.25)all=[all[0]];return all.slice(0,30)}
+    return await guess(c,{x:-w*.08/.75,y:h*.01,w:w/.75,h:h*3}).catch(()=>[]);
+  }finally{URL.revokeObjectURL(u)}
+}
+$('aph').onclick=()=>$('shot').click();$('alive').onclick=openScan;
+$('shot').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const me=++aseq;seen='';clearAdd();$('as').textContent='Lecture de la photo, environ 10 secondes…';$('aph').disabled=true;
+  try{const l=await readPhoto(f);if(me===aseq)await offer(l,(seen?'J’ai lu '+seen+', sans trouver la carte. ':'Numéro illisible sur la photo. ')+'Utilise le champ du haut.')}catch{if(me===aseq)$('as').textContent='Lecture impossible. Utilise le champ du haut.'}finally{$('aph').disabled=false}};
 
 /* ---------- sauvegarde ---------- */
 $('opt').onclick=()=>{show(`<h2>Sauvegarde</h2><p>Ta collection est enregistrée sur cet iPhone uniquement. Ajoute l'app à l'écran d'accueil : sinon Safari peut effacer ses données après 7 jours sans visite. Exporte une copie de temps en temps.</p><button class="btn go" id="ex">Exporter ma collection</button><button class="btn" id="im2">Importer une sauvegarde</button><p class="soft sm">Visuels, noms et cotes : TCGdex, prix Cardmarket. Application personnelle, non affiliée à Pokémon, Nintendo ou Cardmarket.</p>`);
