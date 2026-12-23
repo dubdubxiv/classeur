@@ -120,7 +120,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 </style>
 <div id="scan" hidden>
 <video id="vid" playsinline muted autoplay></video><div id="vf"></div>
-<div class="top"><button class="rnd" id="sx" aria-label="Fermer le scanner"><svg class="i"><use href="#x"/></svg></button><span id="cnt">0 ajoutée</span><button class="rnd" id="sph" aria-label="Choisir une photo"><svg class="i"><use href="#g"/></svg></button><button class="rnd" id="torch" aria-label="Lampe" hidden><svg class="i"><use href="#f"/></svg></button></div>
+<div class="top"><button class="rnd" id="sx" aria-label="Fermer le scanner"><svg class="i"><use href="#x"/></svg></button><span id="cnt">0 ajoutée</span><button class="rnd" id="zm" aria-label="Changer le zoom" style="font-weight:650">×2</button><button class="rnd" id="sph" aria-label="Choisir une photo"><svg class="i"><use href="#g"/></svg></button><button class="rnd" id="torch" aria-label="Lampe" hidden><svg class="i"><use href="#f"/></svg></button></div>
 <div class="seg" id="seg"><button aria-pressed="true" data-m="1">Simple</button><button aria-pressed="false" data-m="2">Rafale</button></div>
 <div id="low"><div id="hit" hidden></div><div id="hint" role="status"></div><button id="shut" aria-label="Lire la carte maintenant"></button></div>
 </div>
@@ -339,10 +339,10 @@ async function openSet(id){
 }
 $('dback').onclick=()=>{setId=null;$('dq').value='';pane(false);discover()};
 let dt;$('dq').addEventListener('input',()=>{clearTimeout(dt);dt=setTimeout(()=>search($('dq').value.trim()),350)});
-/* le mot le plus long part à l'API, le reste est filtré ici ; les cartes du jeu mobile Pocket sont écartées */
+/* recherche dans la liste complète, sans tenir compte des accents ; extensions récentes d'abord */
 async function byName(q){
-  const w=q.split(/[-‑\s]+/).sort((a,b)=>b.length-a.length)[0],n=norm(q);
-  return(await get('cards?name='+encodeURIComponent(w))).filter(c=>norm(c.name).includes(n)&&!/\/tcgp\//.test(c.image||'')&&!/^([AB]\d[ab]?|P-[AB])-/.test(c.id)).reverse();
+  const n=norm(q),out=[];for(const [k,l] of await allNames())if(k.includes(n))out.push(...l);
+  const p=new Map((await index()).flatMap(s=>s.sets).map(s=>[s.id,s.i])),f=c=>p.get(c.id.slice(0,c.id.lastIndexOf('-')))??-1;return out.sort((a,b)=>f(b)-f(a));
 }
 async function search(q){
   if(q.length<2){setId=null;pane(false);return discover()}
@@ -350,7 +350,7 @@ async function search(q){
   try{const m=q.match(/^([a-z]*\d+)\s*\/\s*([a-z]*\d+)$/i);
     const l=m?await resolve({n:m[1],t:m[2]}):await byName(q);
     if($('dq').value.trim()!==q)return;
-    $('dinfo').textContent=l.length?`${l.length} résultat${l.length>1?'s':''}${l.length>120?', les 120 plus récents affichés':''}`:'Aucune carte. Écris le nom français avec ses accents, ou le numéro complet comme 138/103.';
+    $('dinfo').textContent=l.length?`${l.length} résultat${l.length>1?'s':''}${l.length>120?', les 120 plus récents affichés':''}`:'Aucune carte. Essaie le nom français, ou le numéro complet comme 138/103.';
     $('dgrid').innerHTML=l.slice(0,120).map(c=>tile(c)).join('');
   }catch{$('dinfo').textContent='Recherche impossible. Vérifie ta connexion.'}
 }
@@ -397,18 +397,32 @@ function crop(src,x,y,w,h,W,mode){
 }
 const text=async c=>(await(await worker()).recognize(c)).data.text;
 /* une lecture : bas de carte, puis nom si nécessaire */
-const Z=[[1,.9,.1,1500,1],[.5,.9,.1,1200,1],[.5,.9,.1,1200,0],[.42,.92,.07,1000,1],[1,.9,.1,1500,0],[.42,.92,.07,1000,0],[1,.9,.1,1500,2]];
+/* zones lues : x, y, largeur, hauteur (en part de carte), largeur en pixels, mode. Débordent un peu si la carte est mal cadrée. */
+const Z=[[0,.9,1,.1,1500,1],[0,.9,.5,.1,1200,1],[0,.9,.5,.1,1200,0],[0,.92,.42,.07,1000,1],[-.04,.86,.6,.17,1500,1],[.5,.88,.54,.14,1300,1],[0,.9,1,.1,1500,0],[-.04,.86,.6,.17,1500,0],[.5,.88,.54,.14,1300,0],[0,.9,1,.1,1500,2]];
+let seen='';
 async function read(src,b,i){
-  const [zw,zy,zh,W,mode]=Z[i%Z.length],lo=await text(crop(src,b.x,b.y+b.h*zy,b.w*zw,b.h*zh,W,mode)),found=[];
-  for(const r of parse(lo))found.push(...await resolve(r));
+  const [zx,zy,zw,zh,W,mode]=Z[i%Z.length],lo=await text(crop(src,b.x+b.w*zx,b.y+b.h*zy,b.w*zw,b.h*zh,W,mode)),found=[];
+  const ps=parse(lo);if(ps[0])seen=ps[0].n+(ps[0].t?'/'+ps[0].t:'');
+  for(const r of ps)found.push(...await resolve(r));
   if(!found.length)return null;
   const hi=await text(crop(src,b.x+b.w*.1,b.y,b.w*.72,b.h*.12,1000,mode?0:1)),L=norm(lo).replace(/ /g,'');
   for(const c of found){c.nm=like(c.name,hi);c.s=c.nm+(c.abbr&&L.includes(norm(c.abbr))?.6:0)+(c.ab?.6:0)}
   found.sort((a,b)=>b.s-a.s);return{best:found[0],all:found};
 }
 
+/* secours : le nom, écrit bien plus gros que le numéro, comparé à tous les noms français */
+let names;
+const allNames=()=>names||=get('cards').then(l=>{const m=new Map;for(const c of l){if(/\/tcgp\//.test(c.image||'')||/^([AB]\d[ab]?|P-[AB])-/.test(c.id))continue;const n=norm(c.name);m.has(n)?m.get(n).push(c):m.set(n,[c])}return m}).catch(e=>{names=null;throw e});
+async function guess(src,b){
+  const m=await allNames();let t='';
+  for(const k of[0,1,2])t+=' '+await text(crop(src,b.x+b.w*.08,b.y-b.h*.02,b.w*.75,b.h*.15,1000,k));
+  const sc=[];for(const [n,l] of m){if(n.replace(/ /g,'').length<4)continue;const w=n.split(' ').sort((a,b)=>b.length-a.length)[0],s=Math.max(like(n,t),w.length>5?.9*like(w,t):0);if(s>=.7)sc.push([s*Math.sqrt(n.length),l])}
+  const k=num(seen.split('/')[0]);
+  return sc.sort((a,b)=>b[0]-a[0]).slice(0,3).flatMap(x=>x[1].slice().reverse()).sort((a,b)=>(k&&num(b.localId)===k)-(k&&num(a.localId)===k)).slice(0,45);
+}
+
 /* ---------- scanner ---------- */
-let stream,loop=0,paused=false,mode=1,votes={},last='',miss=0,pass=0,added=0,busy=false,torch=false;
+let zoom=1,stream,loop=0,paused=false,mode=1,votes={},last='',miss=0,pass=0,added=0,busy=false,torch=false;
 const hint=t=>$('hint').textContent=t;
 const bump=n=>{if(!$('scan').hidden){added+=n;$('cnt').textContent=added+(added>1?' ajoutées':' ajoutée')}};
 async function openScan(){
@@ -416,37 +430,58 @@ async function openScan(){
   const me=++loop;hint('Ouverture de la caméra…');
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw 0;
-    const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}});
+    let s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},...HD}});
     if(me!==loop)return s.getTracks().forEach(t=>t.stop());
-    stream=s;$('vid').srcObject=s;await $('vid').play().catch(()=>{});$('torch').hidden=!s.getVideoTracks()[0].getCapabilities?.().torch;
+    stream=s=await lens(s);if(me!==loop)return s.getTracks().forEach(t=>t.stop());
+    $('vid').srcObject=s;await $('vid').play().catch(()=>{});setZoom(Math.min($('vid').videoWidth,$('vid').videoHeight)>=1400?2:1.5);$('torch').hidden=!s.getVideoTracks()[0].getCapabilities?.().torch;
   }catch{if(me===loop)hint(isSecureContext&&self===top&&location.protocol==='https:'?'Caméra refusée ou absente. Autorise-la dans les réglages de Safari, ou choisis une photo.':'La caméra ne marche pas dans cet aperçu. Ouvre l’app depuis son adresse https dans Safari.');return}
   hint('Préparation de la lecture (premier lancement plus long)…');
   try{await worker();await index()}catch{if(me===loop)hint('Pas de connexion : la lecture ne peut pas démarrer.');return}
-  if(me===loop){idle();run(me)}
+  if(me===loop){idle();run(me);allNames().catch(()=>{})}
 }
-const idle=()=>hint('Cadre la carte dans le viseur, détection automatique');
+const HD={width:{ideal:3840},height:{ideal:2160}};
+/* la caméra « double/triple » de l'iPhone passe seule en macro ; la caméra simple reste floue de près */
+async function lens(s){
+  try{const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput'),id=s.getVideoTracks()[0].getSettings().deviceId,
+      w=d.find(x=>/triple/i.test(x.label))||d.find(x=>/dual wide|double grand/i.test(x.label));
+    if(!w||w.deviceId===id)return s;s.getTracks().forEach(t=>t.stop());
+    return await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:w.deviceId},...HD}});
+  }catch{return s.getVideoTracks()[0].readyState==='live'?s:navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},...HD}})}
+}
+function setZoom(z){zoom=z;$('vid').style.transform=`scale(${z})`;$('zm').textContent='×'+String(z).replace('.',',')}
+const idle=()=>hint('Tiens l’iPhone à 20 cm environ et cadre la carte');
 function closeScan(){loop++;stream?.getTracks().forEach(t=>t.stop());stream=null;torch=false;$('vid').srcObject=null;$('scan').hidden=true;$('hit').hidden=true;document.body.style.overflow='';after()}
 $('sx').onclick=closeScan;
 const pause=()=>paused=true,resume=()=>{paused=false;$('hit').hidden=true;$('shut').hidden=false;$('vf').className='';votes={}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function box(){
-  const v=$('vid'),W=innerWidth,H=innerHeight,k=Math.max(W/v.videoWidth,H/v.videoHeight),r=$('vf').getBoundingClientRect(),ox=(v.videoWidth*k-W)/2,oy=(v.videoHeight*k-H)/2;
-  return{x:(r.left+ox)/k,y:(r.top+oy)/k,w:r.width/k,h:r.height/k};
+  const v=$('vid'),W=innerWidth,H=innerHeight,k=Math.max(W/v.videoWidth,H/v.videoHeight),r=$('vf').getBoundingClientRect(),cx=v.videoWidth/2,cy=v.videoHeight/2,q=k*zoom;
+  return{x:cx+(r.left-W/2)/q,y:cy+(r.top-H/2)/q,w:r.width/q,h:r.height/q};
 }
 async function run(me){while(me===loop){if(!paused&&!busy&&$('vid').videoWidth&&!document.hidden)await once(false);await wait(120)}}
 async function once(force){
-  busy=true;const v=$('vid'),me=loop,g=document.createElement('canvas');
+  busy=true;if(force)seen='';const v=$('vid'),me=loop,g=document.createElement('canvas');
   try{
     g.width=v.videoWidth;g.height=v.videoHeight;g.getContext('2d').drawImage(v,0,0);const b=box();let r=null;
     for(let i=0;i<(force?Z.length:1)&&!r;i++)r=await read(g,b,pass++);
     if(me!==loop||paused)return;
-    if(!r){if(++miss>9){last='';votes={}}if(force)hint('Numéro illisible. Rapproche-toi, évite les reflets, ou utilise la recherche.');return}
+    if(!r){if(++miss>9){last='';votes={}}if(force)await rescue(g,b);return}
     miss=0;const c=r.best;votes[c.id]=(votes[c.id]||0)+1;
     /* nom reconnu, ou même carte lue deux fois : évite une carte voisine sur un chiffre mal lu */
     if(c.nm>=.55||(votes[c.id]>1&&c.nm>=.25)||votes[c.id]>2||force){if(c.id===last)return;await found(r)}
     else hint('Je lis '+c.name+', ne bouge plus…');
   }catch{if(force)hint('Lecture impossible. Vérifie ta connexion.')}
   finally{busy=false}
+}
+async function rescue(src,b){
+  const me=loop;hint('Numéro illisible, j’essaie avec le nom…');const l=await guess(src,b).catch(()=>[]);if(me!==loop||paused)return;
+  pick(l,src,b);idle();
+}
+function pick(l,src,b){
+  last='';pause();
+  show(`<h2>${l.length?'Est-ce l’une de ces cartes ?':'Carte non reconnue'}</h2>${src?`<div><img id="strip" alt="Bas de la carte vu par la caméra" style="width:100%;border-radius:12px;display:block"><p class="soft sm">${seen?'J’ai lu '+esc(seen)+', sans trouver la carte.':'Le bas de carte vu par la caméra. S’il est flou, éloigne l’iPhone ou change le zoom.'}</p></div>`:''}<input id="hq" type="search" placeholder="Nom ou numéro, comme 138/103" aria-label="Rechercher la carte"><div class="grid" id="hg">${l.map(x=>tile(x)).join('')}</div>`);
+  if(src)$('strip').src=crop(src,b.x,b.y+b.h*.88,b.w,b.h*.12,900,0).toDataURL('image/jpeg',.8);
+  let t;$('hq').oninput=e=>{clearTimeout(t);t=setTimeout(async()=>{const q=e.target.value.trim(),m=q.match(/^([a-z]*\d+)\s*\/\s*([a-z]*\d+)$/i);if(q.length<2)return;try{const x=m?await resolve({n:m[1],t:m[2]}):await byName(q);if($('hg'))$('hg').innerHTML=x.slice(0,60).map(y=>tile(y)).join('')||'<p>Aucune carte.</p>'}catch{toast('Recherche impossible')}},350)};
 }
 async function found(r){
   const me=loop,c=await get('cards/'+encodeURIComponent(r.best.id));if(me!==loop||paused)return;
@@ -458,20 +493,19 @@ function hitCard(c,v,p,all){
   $('shut').hidden=true;$('hit').hidden=false;
   $('hit').innerHTML=`<button data-card="${esc(c.id)}" aria-label="Voir la fiche">${im(c)}</button><div><strong>${esc(c.name)}</strong><span class="soft">${esc(c.set?.name)} · ${esc(c.localId)}<br>${V[v]}</span><div class="p">${p==null?'Sans cote':eur(p)}</div></div><div class="a"><button class="btn" id="hno">Pas la bonne</button><button class="btn go" id="hok">Ajouter</button></div>`;
   $('hok').onclick=()=>{add(c,v);bump(1);toast(c.name+' ajoutée');resume();idle()};
-  $('hno').onclick=()=>{const l=all.filter(x=>x.id!==c.id);last='';pause();
-    show(`<h2>Quelle carte ?</h2><input id="hq" type="search" placeholder="Nom ou numéro, comme 138/103" aria-label="Rechercher la carte"><div class="grid" id="hg">${l.map(x=>tile(x)).join('')}</div>`);
-    let t;$('hq').oninput=e=>{clearTimeout(t);t=setTimeout(async()=>{const q=e.target.value.trim(),m=q.match(/^([a-z]*\d+)\s*\/\s*([a-z]*\d+)$/i);if(q.length<2)return;try{const x=m?await resolve({n:m[1],t:m[2]}):await byName(q);if($('hg'))$('hg').innerHTML=x.slice(0,60).map(y=>tile(y)).join('')||'<p>Aucune carte.</p>'}catch{toast('Recherche impossible')}},350)}};
+  $('hno').onclick=()=>{seen='';pick(all.filter(x=>x.id!==c.id))};
 }
 $('shut').onclick=async()=>{if(!stream)return hint('Caméra indisponible. Choisis une photo.');hint('Lecture…');last='';while(busy)await wait(60);if(!paused)once(true)};
-$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=+b.dataset.m;for(const x of $('seg').children)x.setAttribute('aria-pressed',x===b);resume();hint(mode===2?'Rafale : chaque carte reconnue est ajoutée seule, en version de base':'Cadre la carte dans le viseur, détection automatique')};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=+b.dataset.m;for(const x of $('seg').children)x.setAttribute('aria-pressed',x===b);resume();mode===2?hint('Rafale : chaque carte reconnue est ajoutée seule, en version de base'):idle()};
 $('torch').onclick=()=>{torch=!torch;stream?.getVideoTracks()[0].applyConstraints({advanced:[{torch}]}).catch(()=>toast('Lampe indisponible'))};
+$('zm').onclick=()=>setZoom({1:1.5,1.5:2,2:3,3:1}[zoom]);
 $('sph').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;pause();$('hit').hidden=true;hint('Lecture de la photo…');const u=URL.createObjectURL(f),me=loop;
+  const f=e.target.files[0];e.target.value='';if(!f)return;pause();seen='';$('hit').hidden=true;hint('Lecture de la photo…');const u=URL.createObjectURL(f),me=loop;
   try{const i=new Image;i.src=u;await i.decode();const w=i.naturalWidth,h=i.naturalHeight;let r=null;
     for(let m=0;m<Z.length&&!r;m++)r=await read(i,{x:0,y:0,w,h},m);
     for(let m=0;m<2&&!r;m++){const t=await text(crop(i,0,0,w,h,Math.min(2400,Math.max(1500,w)),m)),all=[];for(const q of parse(t))all.push(...await resolve(q));for(const c of all){c.nm=like(c.name,t);c.s=c.nm+(c.abbr&&t.toUpperCase().includes(c.abbr)?.6:0)}all.sort((a,b)=>b.s-a.s);if(all.length)r={best:all[0],all}}
-    if(me!==loop)return;if(!r){resume();return hint('Numéro illisible sur cette photo. Cadre la carte de plus près.')}
+    if(me!==loop)return;if(!r){const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(i,0,0);paused=false;return await rescue(cv,{x:0,y:0,w,h})}
     const m=mode;mode=1;paused=false;await found(r);mode=m;
   }catch{resume();hint('Photo illisible ou pas de connexion.')}finally{URL.revokeObjectURL(u)}
 };
