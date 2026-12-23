@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mon classeur</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Classeur">
+<meta name="theme-color" content="#0c0b10">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<style>
+:root{color-scheme:dark;--bg:#0c0b10;--box:#242329;--box2:#312f38;--line:#3d3b45;--ink:#f5f3f7;--soft:#a29ead;--act:#ff7a66;--up:#6fd49a;--down:#ff8b9a;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;min-height:44px}
+input,select{width:100%;height:52px;border:1px solid var(--line);border-radius:18px;background:var(--box);padding:0 16px;font-size:17px}
+input::placeholder{color:var(--soft)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.view{padding:calc(14px + var(--t)) 16px calc(120px + var(--b));max-width:760px;margin:auto}
+.head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;margin-bottom:18px}
+h1{font-size:18px;font-weight:650;margin:0;text-align:center}
+h2{font-size:19px;margin:28px 0 12px}
+.rnd{width:48px;height:48px;border-radius:50%;background:var(--box);display:grid;place-items:center}
+.btn{background:var(--box2);border-radius:16px;padding:0 18px;min-height:50px;font-weight:600}
+.go{background:var(--act);color:#2a0803}
+.soft{color:var(--soft)}.sm{font-size:14px}
+.box{background:var(--box);border-radius:26px;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.c{text-align:start;display:block;width:100%}
+.im{display:grid;place-items:center;position:relative;aspect-ratio:63/88;border-radius:4.5%/3.3%;background:var(--box);overflow:hidden;text-align:center;font-size:13px;color:var(--soft);padding:6px}
+.im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.im b{position:absolute;right:6px;top:6px;background:var(--act);color:#2a0803;border-radius:8px;padding:1px 7px;font-size:14px;z-index:1}
+.no .im img{filter:grayscale(1) brightness(.45)}
+.l{display:flex;gap:6px;justify-content:space-between;font-size:14px;margin-top:7px}
+.l span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.p{color:var(--act);font-weight:650}
+nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--b));width:min(420px,calc(100% - 32px));display:grid;grid-template-columns:repeat(4,1fr);background:#2c2a32f2;border:1px solid var(--line);border-radius:36px;padding:5px}
+nav button{display:grid;place-items:center;gap:1px;height:58px;border-radius:30px;font-size:12px;font-weight:600}
+nav button[aria-current=page]{background:#0f0e13;color:var(--act)}
+#toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:calc(16px + var(--t));background:var(--ink);color:#17151c;border-radius:16px;padding:11px 18px;font-weight:600;width:max-content;max-width:calc(100% - 32px)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#sum{padding:22px 24px 0;margin-bottom:18px}
+#tot{font-size:46px;font-weight:750;line-height:1.05;font-variant-numeric:tabular-nums}
+#chart{display:block;width:100%;height:110px;margin-top:8px}
+#sum{padding-inline:0}#sum>div,#sum>p{margin-inline:24px}#sum p{margin-block:4px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.row input{grid-column:1/-1}
+.none{text-align:center;padding:9vh 20px}.none p{max-width:26em;margin:0 auto 18px}
+</style>
+<section class="view" id="v-col">
+<div class="head"><button class="rnd" id="maj" aria-label="Actualiser les cotes"><svg class="i"><use href="#r"/></svg></button><h1>Ma collection</h1><button class="rnd" id="opt" aria-label="Sauvegarde"><svg class="i"><use href="#d"/></svg></button></div>
+<div class="box" id="sum"><div id="tot">0,00 €</div><p class="soft sm" id="sub"></p><svg id="chart" aria-hidden="true"></svg></div>
+<div class="row" id="ctools"><input id="q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans ma collection"><select id="fset" aria-label="Extension"></select><select id="sort" aria-label="Trier"><option value="new">Plus récentes</option><option value="val">Plus chères</option><option value="name">Nom</option><option value="num">Numéro</option></select></div>
+<div class="grid" id="cgrid"></div>
+<div class="none" id="cnone"><p class="soft">Scanne ta première carte : elle apparaît ici avec son visuel officiel et sa cote Cardmarket.</p><button class="btn go" data-go="scan">Scanner une carte</button></div>
+</section>
+
+<style>
+.bk{display:grid;grid-template-columns:74px 1fr auto;gap:16px;align-items:center;width:100%;text-align:start;padding:14px 18px 14px 14px;margin-bottom:14px}
+.bk .im{padding:0}.bk strong{font-size:19px;display:block}
+.pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:none}
+.pg{flex:0 0 100%;scroll-snap-align:center;background:#1a191f;border-radius:20px;padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}
+</style>
+<section class="view" id="v-liv" hidden>
+<div class="head"><button class="rnd" id="lback" aria-label="Retour aux livres" hidden><svg class="i"><use href="#b"/></svg></button><h1 id="ltitle" style="grid-column:2">Mes livres</h1><button class="rnd" id="ladd" aria-label="Créer un livre"><svg class="i"><use href="#p"/></svg></button></div>
+<div id="lbody"></div>
+</section>
+
+<style>
+#flow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:8px calc(50% - 112px);scrollbar-width:none;perspective:900px}
+#flow button{flex:0 0 150px;scroll-snap-align:center;display:grid;place-items:center}
+#flow .im{width:224px;margin:0 -37px;will-change:transform}
+#fl{display:flex;justify-content:space-between;gap:12px;font-size:17px;margin:12px 4px 0;min-height:24px}
+.st{display:grid;grid-template-columns:86px 1fr auto;gap:16px;align-items:center;width:100%;text-align:start;padding:14px;margin-bottom:12px}
+.lg{height:72px;background:#17161c;border-radius:16px;display:grid;place-items:center;padding:8px;font-size:13px;color:var(--soft)}
+.lg img{max-width:100%;max-height:56px}
+.st strong{font-size:19px;line-height:1.2}
+summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
+</style>
+<section class="view" id="v-dec" hidden>
+<div class="head"><button class="rnd" id="dback" aria-label="Retour aux extensions" hidden><svg class="i"><use href="#b"/></svg></button><h1 id="dtitle" style="grid-column:2">Découvrir</h1></div>
+<input id="dq" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans toutes les cartes">
+<div id="dhome"><h2 id="fh"></h2><div id="flow"></div><div id="fl"><strong></strong><span class="p"></span></div><div id="series" style="margin-top:20px"><p class="soft">Chargement des extensions…</p></div></div>
+<div id="dres" hidden><p class="soft" id="dinfo"></p><div class="grid" id="dgrid"></div></div>
+</section>
+
+<nav id="nav" aria-label="Navigation"></nav>
+<div id="toast" role="status" hidden></div>
+
+<style>
+#scan{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
+#vid{width:100%;height:100%;object-fit:cover;display:block}
+#scan .top{position:absolute;inset:calc(12px + var(--t)) 16px auto;display:flex;gap:10px;align-items:center;z-index:2}
+#scan .rnd,#cnt{background:#26242bcc}
+#cnt{border-radius:26px;height:48px;padding:0 16px;display:grid;place-items:center;font-weight:650;margin-left:auto}
+.seg{position:absolute;top:calc(72px + var(--t));left:50%;transform:translateX(-50%);display:flex;background:#26242bcc;border-radius:26px;padding:4px;z-index:2}
+.seg button{padding:0 20px;border-radius:22px;font-weight:600}
+.seg [aria-pressed=true]{background:#fff;color:#17151c}
+#vf{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(74vw,46vh);aspect-ratio:63/88}
+#vf::before,#vf::after{content:"";position:absolute;inset:0;border:4px solid #fff;border-radius:22px;-webkit-mask:linear-gradient(#000 0 0) 0 0/52px 52px no-repeat,linear-gradient(#000 0 0) 100% 0/52px 52px no-repeat,linear-gradient(#000 0 0) 0 100%/52px 52px no-repeat,linear-gradient(#000 0 0) 100% 100%/52px 52px no-repeat;mask:linear-gradient(#000 0 0) 0 0/52px 52px no-repeat,linear-gradient(#000 0 0) 100% 0/52px 52px no-repeat,linear-gradient(#000 0 0) 0 100%/52px 52px no-repeat,linear-gradient(#000 0 0) 100% 100%/52px 52px no-repeat}
+#vf.ok::before{border-color:var(--act)}#vf::after{display:none}
+#low{position:absolute;inset:auto 16px calc(20px + var(--b));display:grid;gap:14px;justify-items:center;z-index:2}
+#hint{background:#26242be6;border-radius:24px;padding:11px 18px;font-weight:600;text-align:center}
+#shut{width:76px;height:76px;border-radius:50%;background:#fff;border:4px solid #000;box-shadow:0 0 0 4px #fff}
+#hit{width:100%;max-width:460px;background:var(--box);border-radius:26px;padding:14px;display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#hit strong{font-size:20px;line-height:1.15;display:block}#hit .p{font-size:26px}
+#hit .a{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<div id="scan" hidden>
+<video id="vid" playsinline muted autoplay></video><div id="vf"></div>
+<div class="top"><button class="rnd" id="sx" aria-label="Fermer le scanner"><svg class="i"><use href="#x"/></svg></button><span id="cnt">0 ajoutée</span><button class="rnd" id="sph" aria-label="Choisir une photo"><svg class="i"><use href="#g"/></svg></button><button class="rnd" id="torch" aria-label="Lampe" hidden><svg class="i"><use href="#f"/></svg></button></div>
+<div class="seg" id="seg"><button aria-pressed="true" data-m="1">Simple</button><button aria-pressed="false" data-m="2">Rafale</button></div>
+<div id="low"><div id="hit" hidden></div><div id="hint" role="status"></div><button id="shut" aria-label="Lire la carte maintenant"></button></div>
+</div>
+<input id="file" type="file" accept="image/*" hidden><input id="imp" type="file" accept=".json,application/json" hidden>
+
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:600px;max-height:calc(100dvh - var(--t) - 20px);border-radius:28px 28px 0 0;background:#17161c;color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:#000b}
+.sh{padding:16px 16px calc(24px + var(--b));display:grid;gap:14px}
+.sh .x{justify-self:end}
+.big{width:min(66vw,300px);margin:-50px auto 0}
+.big .im{box-shadow:0 14px 50px #000}
+.pr{font-size:40px;font-weight:750;line-height:1}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat div{background:var(--box);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--soft)}.stat b{display:block;color:var(--ink);font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--box);border-radius:22px;padding:0 16px;font-weight:600}.chips [aria-pressed=true]{background:var(--ink);color:#17151c}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:var(--box);border-radius:18px;text-align:center;font-weight:650;height:52px}.step button{font-size:24px}
+.sh h2{margin:0;font-size:25px;line-height:1.15}.sh p{margin:0}
+.sh a{color:var(--act);font-weight:600}
+</style>
+<dialog id="dlg" aria-label="Fiche"></dialog>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="s" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/></symbol>
+<symbol id="k" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 3v13"/></symbol>
+<symbol id="l" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></symbol>
+<symbol id="v" viewBox="0 0 24 24"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/></symbol>
+<symbol id="r" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></symbol>
+<symbol id="d" viewBox="0 0 24 24"><path d="M12 3v11M8 7l4-4 4 4M5 12v8h14v-8"/></symbol>
+<symbol id="b" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+<symbol id="p" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="g" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.500"/><path d="m4 18 5-5 4 4 3-3 4 4"/></symbol>
+<symbol id="f" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></symbol>
+</defs></svg>
+
+<script>
+{
+/* ---------- outils ---------- */
+const API='https://api.tcgdex.net/v2/fr/', TJS='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const eur=n=>n==null?'–':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n);
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const num=s=>parseInt(String(s).replace(/\D/g,''))||0;
+const today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)};
+const mem=new Map;
+function get(p){
+  if(!mem.has(p)){const r=fetch(API+p).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});mem.set(p,r);r.catch(()=>mem.delete(p))}
+  return mem.get(p);
+}
+/* visuel officiel : français, puis anglais, puis nom seul */
+const im=(c,q='low',extra='')=>`<div class="im">${esc(c.name)}${/^https:\/\//.test(c.image||'')?`<img alt="" loading="lazy" src="${esc(c.image)}/${q}.webp">`:''}${extra}</div>`;
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG')return;if(i.src.includes('/fr/'))i.src=i.src.replace('/fr/','/en/');else i.remove()},true);
+const tile=(c,o={})=>`<button class="c ${o.cls||''}" data-card="${esc(c.id)}"${o.k?` data-k="${esc(o.k)}"`:''}>${im(c,'low',o.q>1?`<b>×${o.q}</b>`:'')}<div class="l"><span>${esc(c.name)}</span><span class="soft">${esc(c.localId)}</span></div>${o.price!==undefined?`<div class="p">${eur(o.price)}</div>`:''}</button>`;
+
+/* ---------- données ---------- */
+const KEY='classeur1';let S={cards:[],hist:[],books:[],maj:''};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o?.cards)S={...S,...o}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast('Stockage plein ou bloqué : exporte ta collection')}};
+navigator.storage?.persist?.().catch(()=>{});
+const total=()=>S.cards.reduce((t,c)=>t+(c.p||0)*c.q,0);
+const snap=()=>{const d=today(),v=Math.round(total()*100)/100,l=S.hist.at(-1);if(l?.d===d)l.v=v;else S.hist.push({d,v});S.hist=S.hist.slice(-400)};
+const V={normal:'Normale',reverse:'Reverse',holo:'Holo',first:'1re édition'};
+function versions(c){const v=c.variants||{},r=[];if(v.normal)r.push('normal');if(v.reverse)r.push('reverse');if(v.holo)r.push('holo');if(v.firstEdition)r.push('first');return r.length?r:['normal']}
+/* Cardmarket : les champs « -holo » portent la cote de la version brillante quand elle partage la fiche de la normale */
+function quote(c,v){
+  const det=(c.variants_detailed||[]).find(x=>norm(x.type)===v&&x.pricing?.cardmarket&&!x.stamp?.length);
+  const base=c.pricing?.cardmarket,m=det?.pricing.cardmarket||base;if(!m)return{};
+  const all=versions(c),h=(v==='reverse'||(v==='holo'&&all.includes('normal')))&&(m['trend-holo']>0||m['avg-holo']>0)?'-holo':'';
+  const g=k=>m[k+h]>0?m[k+h]:null;
+  return{p:g('trend')??g('avg'),low:g('low'),a7:g('avg7'),a30:g('avg30'),d:m.updated};
+}
+function add(c,v,q=1,etat='Near Mint'){
+  const k=c.id+'|'+v,o=S.cards.find(x=>x.k===k),z=quote(c,v);
+  if(o){o.q+=q;o.p=z.p??o.p}else S.cards.push({k,id:c.id,name:c.name,localId:c.localId,image:c.image,set:c.set?.name||'',sid:c.set?.id||'',v,etat,q,p:z.p??null,a30:z.a30??null,t:Date.now()});
+  snap();save();col();
+}
+async function refresh(force){
+  if(!S.cards.length||(!force&&S.maj===today()))return;
+  const ids=[...new Set(S.cards.map(c=>c.id))];let ok=0;$('maj').disabled=true;
+  const work=async()=>{for(let id;id=ids.pop();){mem.delete('cards/'+id);try{const c=await get('cards/'+id);ok++;for(const o of S.cards)if(o.id===id){const z=quote(c,o.v);if(z.p!=null){o.p=z.p;o.a30=z.a30??null}if(c.image)o.image=c.image}}catch{}}};
+  await Promise.all([1,2,3,4].map(work));$('maj').disabled=false;
+  if(ok){S.maj=today();snap();save();col()}
+  if(force)toast(ok?'Cotes actualisées':'Pas de connexion à TCGdex');
+}
+
+/* ---------- navigation ---------- */
+const tabs=[['col','s','Cartes'],['liv','k','Livres'],['dec','l','Découvrir'],['scan','v','Scanner']];
+let tab='col';
+$('nav').innerHTML=tabs.map(([i,s,n])=>`<button data-go="${i}"><svg class="i"><use href="#${s}"/></svg>${n}</button>`).join('');
+function go(t){
+  if(t==='scan')return openScan();
+  tab=t;for(const x of['col','liv','dec'])$('v-'+x).hidden=x!==t;
+  for(const b of $('nav').children)b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  scrollTo(0,0);({col,liv:livres,dec:discover})[t]();
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);const c=e.target.closest('[data-card]');if(c)sheet(c.dataset.card,c.dataset.k)});
+
+/* ---------- collection ---------- */
+function col(){
+  const n=S.cards.reduce((t,c)=>t+c.q,0),v=total(),ref=S.cards.filter(c=>c.p&&c.a30),r=ref.reduce((t,c)=>t+c.a30*c.q,0),pc=r?(ref.reduce((t,c)=>t+c.p*c.q,0)/r-1)*100:0;
+  $('tot').textContent=eur(v);
+  $('sub').innerHTML=n?`${n} carte${n>1?'s':''}${r?` · <span style="color:var(--${pc<0?'down':'up'})">${pc>0?'+':''}${pc.toFixed(1).replace('.',',')} %</span> face à la moyenne 30 jours`:''}`:'Tendance Cardmarket';
+  $('ctools').hidden=!n;$('cnone').hidden=!!n;
+  const sets=[...new Set(S.cards.map(c=>c.set))].sort((a,b)=>a.localeCompare(b,'fr')),was=$('fset').value;
+  $('fset').innerHTML='<option value="">Toutes extensions</option>'+sets.map(s=>`<option>${esc(s)}</option>`).join('');if(sets.includes(was))$('fset').value=was;
+  const q=norm($('q').value),f=$('fset').value,by={new:(a,b)=>b.t-a.t,val:(a,b)=>(b.p||0)-(a.p||0),name:(a,b)=>a.name.localeCompare(b.name,'fr'),num:(a,b)=>a.set.localeCompare(b.set,'fr')||num(a.localId)-num(b.localId)};
+  const l=S.cards.filter(c=>(!f||c.set===f)&&(!q||norm(c.name+' '+c.localId+' '+c.set).includes(q))).sort(by[$('sort').value]);
+  $('cgrid').innerHTML=l.map(c=>tile(c,{k:c.k,q:c.q,price:c.p})).join('');
+  chart();
+}
+function chart(){
+  const s=$('chart'),w=s.clientWidth||360,h=110,H=S.hist.length>1?S.hist:[{v:total()},{v:total()}];
+  const vs=H.map(x=>x.v),a=Math.min(...vs),z=Math.max(...vs),y=v=>z===a?52:16+(z-v)/(z-a)*64,x=i=>i/(H.length-1)*w;
+  let d=`M0 ${y(vs[0])}`;for(let i=1;i<vs.length;i++){const m=(x(i-1)+x(i))/2;d+=` C${m} ${y(vs[i-1])} ${m} ${y(vs[i])} ${x(i)} ${y(vs[i])}`}
+  s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=`<path d="${d} V${h} H0Z" fill="#ff7a6626"/><path d="${d}" fill="none" stroke="#ff7a66" stroke-width="3"/>`;
+}
+for(const i of['q','fset','sort'])$(i).addEventListener('input',col);
+const ro=new ResizeObserver(chart);ro.observe($('sum'));
+$('maj').onclick=()=>refresh(true);
+
+/* ---------- fiche carte ---------- */
+const dlg=$('dlg'),show=h=>{dlg.innerHTML=`<div class="sh"><button class="rnd x" data-x aria-label="Fermer"><svg class="i"><use href="#x"/></svg></button>${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+let asked='';
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]'))dlg.close()});
+dlg.addEventListener('close',()=>{asked='';if(!$('scan').hidden)resume()});
+async function sheet(id,k){
+  asked=id;pause();show('<p class="soft">Chargement de la carte…</p>');let c;
+  const own=S.cards.find(x=>x.k===k);
+  try{c=await get('cards/'+encodeURIComponent(id))}catch{if(asked!==id)return;if(!own)return show('<p>Carte introuvable ou pas de connexion.</p>');c={...own,set:{name:own.set,id:own.sid},variants:{[own.v]:true}}}
+  if(asked!==id)return;
+  let v=own?.v||versions(c)[0],q=1;
+  const paint=()=>{
+    const o=S.cards.find(x=>x.k===c.id+'|'+v),z=quote(c,v),p=z.p??o?.p??null,vs=versions(c);if(o&&!vs.includes(v))vs.push(v);
+    show(`<div class="big">${im(c,'high')}</div>
+<div><h2>${esc(c.name)}</h2><p class="soft">${esc(c.set?.name)} · ${esc(c.localId)}${c.set?.cardCount?.official?'/'+esc(c.set.cardCount.official):''}${c.rarity?' · '+esc(c.rarity):''}</p></div>
+<div><div class="pr p">${p==null?'Sans cote':eur(p)}</div><p class="soft sm">${p==null?'Cardmarket ne donne pas de prix pour cette version.':'Tendance Cardmarket, toutes langues et tous états'+(z.d?', le '+new Date(z.d).toLocaleDateString('fr-FR'):'')}</p></div>
+${p==null?'':`<div class="stat"><div><b>${eur(z.low)}</b>Prix bas</div><div><b>${eur(z.a7)}</b>Moyenne 7 j</div><div><b>${eur(z.a30)}</b>Moyenne 30 j</div></div>`}
+<div class="chips">${vs.map(x=>`<button data-v="${x}" aria-pressed="${x===v}">${V[x]||x}</button>`).join('')}</div>
+<div class="two"><div class="step"><button data-q="-1" aria-label="Moins">−</button><span>${o?o.q:q}</span><button data-q="1" aria-label="Plus">+</button></div>
+<select id="etat" aria-label="État">${['Mint','Near Mint','Excellent','Good','Played','Poor'].map(e=>`<option${e===(o?.etat||'Near Mint')?' selected':''}>${e}</option>`).join('')}</select></div>
+${o?`<select id="book" aria-label="Ranger dans un livre"><option value="">Ranger dans un livre…</option>${S.books.map(b=>`<option value="${esc(b.id)}">${b.k.includes(o.k)?'Retirer de ':''}${esc(b.n)}</option>`).join('')}</select><button class="btn" data-del>Retirer de ma collection</button>`:`<button class="btn go" data-add>Ajouter à ma collection</button>`}
+<a target="_blank" rel="noopener" href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(c.name.replace(/[-‑]ex$/i,' ex'))}">Voir les offres sur Cardmarket</a>`);
+    dlg.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{v=b.dataset.v;paint()});
+    dlg.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const d=+b.dataset.q;if(o){o.q=Math.max(1,o.q+d);snap();save();col()}else q=Math.max(1,q+d);const t=dlg.scrollTop;paint();dlg.scrollTop=t});
+    $('etat').onchange=e=>{if(o){o.etat=e.target.value;save()}};
+    const A=dlg.querySelector('[data-add]');if(A)A.onclick=()=>{add(c,v,q,$('etat').value);toast(c.name+' ajoutée');bump(q);dlg.close();after()};
+    const D=dlg.querySelector('[data-del]');if(D)D.onclick=()=>{if(D.dataset.ok){S.cards=S.cards.filter(x=>x!==o);S.books.forEach(b=>b.k=b.k.filter(x=>x!==o.k));snap();save();dlg.close();after()}else{D.dataset.ok=1;D.textContent='Appuie encore pour confirmer'}};
+    if(o)$('book').onchange=e=>{const b=S.books.find(x=>x.id===e.target.value);if(!b)return;const i=b.k.indexOf(o.k);i<0?b.k.push(o.k):b.k.splice(i,1);save();toast(i<0?'Rangée dans '+b.n:'Retirée de '+b.n);paint();if(tab==='liv')livres()};
+  };
+  paint();
+}
+function after(){tab==='col'?col():tab==='liv'?livres():setId&&openSet(setId)}
+
+/* ---------- livres ---------- */
+let bid=null;
+function livres(){
+  const b=S.books.find(x=>x.id===bid);$('lback').hidden=!b;$('ladd').hidden=!!b;$('ltitle').textContent=b?b.n:'Mes livres';
+  const of=k=>S.cards.find(c=>c.k===k);
+  if(!b){$('lbody').innerHTML=S.books.length?S.books.map(b=>{const cs=b.k.map(of).filter(Boolean);return`<button class="box bk" data-b="${esc(b.id)}">${im(cs[0]||{name:''})}<span><strong>${esc(b.n)}</strong><span class="soft">${cs.length} carte${cs.length>1?'s':''}</span></span><span class="p">${eur(cs.reduce((t,c)=>t+(c.p||0)*c.q,0))}</span></button>`}).join(''):'<div class="none"><p class="soft">Un livre regroupe des cartes de ta collection, en pages de 9 pochettes. Touche + pour créer le premier.</p></div>';
+    $('lbody').querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{bid=x.dataset.b;livres()});return}
+  const cs=b.k.map(of).filter(Boolean),pg=[];for(let i=0;i<Math.max(1,cs.length);i+=9)pg.push(cs.slice(i,i+9));
+  $('lbody').innerHTML=`<div class="pages">${pg.map(p=>`<div class="pg">${Array.from({length:9},(_,i)=>p[i]?`<button class="c" data-card="${esc(p[i].id)}" data-k="${esc(p[i].k)}" aria-label="${esc(p[i].name)}">${im(p[i])}</button>`:'<div class="im"></div>').join('')}</div>`).join('')}</div>
+<p class="soft">${cs.length?`${pg.length} page${pg.length>1?'s':''}, glisse pour tourner.`:'Ouvre une carte de ta collection, puis choisis ce livre dans « Ranger dans un livre ».'}</p><button class="btn" id="bdel">Supprimer ce livre</button>`;
+  $('bdel').onclick=e=>{if(e.target.dataset.ok){S.books=S.books.filter(x=>x!==b);bid=null;save();livres()}else{e.target.dataset.ok=1;e.target.textContent='Confirmer (tes cartes restent dans la collection)'}};
+}
+$('lback').onclick=()=>{bid=null;livres()};
+$('ladd').onclick=()=>{show('<h2>Nouveau livre</h2><form id="bf" class="sh" style="padding:0"><input id="bn" required maxlength="40" placeholder="Nom du livre" aria-label="Nom du livre"><button class="btn go">Créer</button></form>');$('bf').onsubmit=e=>{e.preventDefault();const n=$('bn').value.trim();if(!n)return;S.books.push({id:uid(),n,k:[]});save();dlg.close();livres()}};
+
+/* ---------- découvrir ---------- */
+let idx=null,setId=null;
+/* index des extensions, sans les cartes du jeu mobile Pocket */
+async function index(){
+  if(idx)return idx;
+  try{const o=JSON.parse(localStorage.getItem('idx1'));if(o&&Date.now()-o.t<864e5)return idx=o.s}catch{}
+  const [sets,series]=await Promise.all([get('sets'),get('series')]);
+  const pos=new Map(sets.map((s,i)=>[s.id,i]));
+  const full=(await Promise.all(series.filter(s=>s.id!=='tcgp'&&!/pocket/i.test(s.name)).map(s=>get('series/'+encodeURIComponent(s.id)).catch(()=>null)))).filter(s=>s?.sets?.length);
+  if(!full.length)throw Error('vide');
+  idx=full.map(s=>({id:s.id,name:s.name,sets:s.sets.map(x=>({id:x.id,name:x.name,logo:x.logo,o:x.cardCount?.official||0,n:x.cardCount?.total||0,i:pos.get(x.id)??-1})).sort((a,b)=>b.i-a.i)})).sort((a,b)=>b.sets[0].i-a.sets[0].i);
+  try{localStorage.setItem('idx1',JSON.stringify({t:Date.now(),s:idx}))}catch{}
+  return idx;
+}
+const owned=id=>new Set(S.cards.filter(c=>c.sid===id).map(c=>c.id)).size;
+let ready=false;
+async function discover(){
+  if(setId||$('dq').value)return;
+  let s;try{s=await index()}catch{$('series').innerHTML='<p>Impossible de charger les extensions. Vérifie ta connexion, puis rouvre cet onglet.</p>';return}
+  $('series').innerHTML=s.map((e,i)=>`<details${i?'':' open'}><summary>${esc(e.name)} <span class="soft">${e.sets.length}</span></summary>${e.sets.map(x=>`<button class="box st" data-set="${esc(x.id)}"><span class="lg">${/^https:/.test(x.logo||'')?`<img alt="" loading="lazy" src="${esc(x.logo)}.webp">`:esc(x.id)}</span><strong>${esc(x.name)}</strong><span class="soft">${owned(x.id)} / ${x.n}</span></button>`).join('')}</details>`).join('');
+  $('series').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>openSet(b.dataset.set));
+  if(!ready){ready=true;flow(s).catch(()=>{ready=false})}
+}
+async function flow(s){
+  const e=s.flatMap(x=>x.sets).sort((a,b)=>b.i-a.i).find(x=>x.o>50),d=await get('sets/'+e.id);
+  const cs=d.cards.filter(c=>c.image&&num(c.localId)>e.o).slice(-12),l=(cs.length>2?cs:d.cards.slice(-12)).reverse();
+  $('fh').textContent='Les plus rares de '+e.name;$('flow').innerHTML=l.map(c=>`<button data-card="${esc(c.id)}" aria-label="${esc(c.name)}">${im(c)}</button>`).join('');
+  const F=$('flow'),B=[...F.children];let cur=-1,tick=0;
+  const lay=()=>{tick=0;const m=F.scrollLeft+F.clientWidth/2;let best=0,bd=1e9;
+    B.forEach((b,i)=>{const o=(b.offsetLeft-F.offsetLeft+75-m)/150,a=Math.max(-1,Math.min(1,o));if(Math.abs(o)<bd){bd=Math.abs(o);best=i}
+      b.style.zIndex=50-Math.round(Math.abs(o)*5);b.firstChild.style.transform=`rotateY(${-a*58}deg) scale(${1-Math.abs(a)*.12})`});
+    if(best!==cur){cur=best;const c=l[best];$('fl').firstChild.textContent=c.name;$('fl').lastChild.textContent='';setTimeout(()=>{if(cur===best)get('cards/'+c.id).then(x=>{if(cur===best)$('fl').lastChild.textContent=eur(quote(x,versions(x)[0]).p)}).catch(()=>{})},250)}};
+  F.addEventListener('scroll',()=>{tick||=requestAnimationFrame(lay)},{passive:true});
+  F.scrollLeft=(B[1]?.offsetLeft-B[0].offsetLeft)*Math.min(2,B.length-1)||0;lay();
+}
+function pane(on,t){$('dhome').hidden=on;$('dres').hidden=!on;$('dback').hidden=!on;$('dtitle').textContent=t||'Découvrir'}
+async function openSet(id){
+  setId=id;const k=S.cards.filter(c=>c.sid===id);pane(true,'Extension');$('dinfo').textContent='Chargement…';$('dgrid').innerHTML='';
+  try{const d=await get('sets/'+encodeURIComponent(id));if(setId!==id)return;
+    const h=new Set(k.map(c=>c.id));$('dtitle').textContent=d.name;$('dinfo').textContent=`${h.size} possédée${h.size>1?'s':''} sur ${d.cards.length}. Les cartes manquantes sont grisées.`;
+    $('dgrid').innerHTML=d.cards.map(c=>tile(c,{cls:h.has(c.id)?'':'no'})).join('');
+  }catch{$('dinfo').textContent='Extension indisponible. Vérifie ta connexion.'}
+}
+$('dback').onclick=()=>{setId=null;$('dq').value='';pane(false);discover()};
+let dt;$('dq').addEventListener('input',()=>{clearTimeout(dt);dt=setTimeout(()=>search($('dq').value.trim()),350)});
+/* le mot le plus long part à l'API, le reste est filtré ici ; les cartes du jeu mobile Pocket sont écartées */
+async function byName(q){
+  const w=q.split(/[-‑\s]+/).sort((a,b)=>b.length-a.length)[0],n=norm(q);
+  return(await get('cards?name='+encodeURIComponent(w))).filter(c=>norm(c.name).includes(n)&&!/\/tcgp\//.test(c.image||'')&&!/^([AB]\d[ab]?|P-[AB])-/.test(c.id)).reverse();
+}
+async function search(q){
+  if(q.length<2){setId=null;pane(false);return discover()}
+  setId=null;pane(true,'Recherche');$('dinfo').textContent='Recherche…';$('dgrid').innerHTML='';
+  try{const m=q.match(/^([a-z]*\d+)\s*\/\s*([a-z]*\d+)$/i);
+    const l=m?await resolve({n:m[1],t:m[2]}):await byName(q);
+    if($('dq').value.trim()!==q)return;
+    $('dinfo').textContent=l.length?`${l.length} résultat${l.length>1?'s':''}${l.length>120?', les 120 plus récents affichés':''}`:'Aucune carte. Écris le nom français avec ses accents, ou le numéro complet comme 138/103.';
+    $('dgrid').innerHTML=l.slice(0,120).map(c=>tile(c)).join('');
+  }catch{$('dinfo').textContent='Recherche impossible. Vérifie ta connexion.'}
+}
+
+/* ---------- reconnaissance ---------- */
+/* Le numéro imprimé (138/103) donne l'extension par son total, puis la carte. Le code (DLR) et le nom départagent. */
+async function resolve(r){
+  const out=[];
+  if(r.promo){const s=await get('sets/'+r.promo).catch(()=>null);return s?s.cards.filter(c=>num(c.localId)===num(r.n)).map(c=>({...c,ab:1})):[]}
+  if(/^[A-Z]/i.test(r.n))return(await get('cards?localId='+encodeURIComponent(r.n.toUpperCase()))).filter(c=>c.localId.toUpperCase()===r.n.toUpperCase());
+  const o=num(r.t),l=(await index()).flatMap(s=>s.sets).filter(s=>s.o===o);
+  await Promise.all(l.map(async s=>{const d=await get('sets/'+encodeURIComponent(s.id)).catch(()=>null);for(const c of d?.cards||[])if(/^\d+$/.test(c.localId)&&+c.localId===num(r.n))out.push({...c,abbr:d.abbreviation?.official||'',i:s.i})}));
+  return out.sort((a,b)=>b.i-a.i);
+}
+function parse(t){
+  const T=t.toUpperCase(),r=[],fix=s=>s.replace(/[OQD]/g,'0').replace(/[IL|]/g,'1').replace(/S/g,'5').replace(/B/g,'8');
+  for(const m of T.matchAll(/\b(TG|GG|RC|SV)\s?(\d{1,3})\s*\/\s*(?:TG|GG|RC|SV)\s?(\d{2,3})/g))r.push({n:m[1]+m[2],t:m[3]});
+  for(const m of T.matchAll(/(?<![0-9])([0-9OQILSB]{1,3})\s?[\/]\s?([0-9OQILSB]{2,3})(?![0-9])/g)){const n=fix(m[1]),o=fix(m[2]);if(/\d/.test(m[1]+m[2])&&+n>0&&+o>9&&+n<=+o+200)r.push({n,t:o})}
+  /* barre lue comme un 7 ou un 1 : 1387103 pour 138/103 */
+  for(const m of T.matchAll(/(?<!\d)(\d{3})[71][,.]?\s?(\d{3})(?!\d)/g))r.push({n:m[1],t:m[2]});
+  let m;if(m=T.match(/\b(MEP|SVP)\s*(?:FR|EN|F|E)?\W*(\d{3})\b/))r.push({n:m[2],promo:m[1].toLowerCase()});
+  if(m=T.match(/\bSWSH\s?(\d{3})\b/))r.push({n:m[1],promo:'swshp'});
+  return r;
+}
+const like=(a,b)=>{a=norm(a).replace(/ /g,'');b=norm(b).replace(/ /g,'');if(a.length<3)return 0;let h=0;for(let i=0;i<a.length-1;i++)if(b.includes(a.slice(i,i+2)))h++;return h/(a.length-1)};
+let wk;
+function worker(){
+  return wk||=(async()=>{
+    if(!window.Tesseract)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src=TJS+'tesseract.min.js';s.onload=ok;s.onerror=ko;document.head.append(s)});
+    const w=await Tesseract.createWorker('eng',1,{workerPath:TJS+'worker.min.js'});await w.setParameters({tessedit_pageseg_mode:'11',user_defined_dpi:'300'});return w;
+  })().catch(e=>{wk=null;throw e});
+}
+/* mode 0 : gris contrasté ; 1 : seuil local ; 2 : seuil local inversé */
+function crop(src,x,y,w,h,W,mode){
+  const c=document.createElement('canvas');c.width=W;c.height=Math.max(1,Math.round(W*h/w));const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(src,x,y,w,h,0,0,c.width,c.height);
+  const I=g.getImageData(0,0,c.width,c.height),d=I.data,H=c.height,G=new Float32Array(W*H);let a=255,z=0;
+  for(let i=0;i<G.length;i++){const v=G[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;if(v<a)a=v;if(v>z)z=v}
+  if(!mode)for(let i=0;i<G.length;i++)d[i*4]=d[i*4+1]=d[i*4+2]=(G[i]-a)/(z-a||1)*255;
+  else{const P=new Float64Array((W+1)*(H+1)),R=Math.round(W/60);
+    for(let j=0;j<H;j++){let s=0;for(let i=0;i<W;i++){s+=G[j*W+i];P[(j+1)*(W+1)+i+1]=P[j*(W+1)+i+1]+s}}
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x0=Math.max(0,i-R),x1=Math.min(W,i+R+1),y0=Math.max(0,j-R),y1=Math.min(H,j+R+1),m=(P[y1*(W+1)+x1]-P[y0*(W+1)+x1]-P[y1*(W+1)+x0]+P[y0*(W+1)+x0])/((x1-x0)*(y1-y0)),v=G[j*W+i],k=j*W+i;
+      d[k*4]=d[k*4+1]=d[k*4+2]=mode===1?(v<m-10?0:255):(v>m+10?0:255)}}
+  g.putImageData(I,0,0);return c;
+}
+const text=async c=>(await(await worker()).recognize(c)).data.text;
+/* une lecture : bas de carte, puis nom si nécessaire */
+const Z=[[1,.9,.1,1500,1],[.5,.9,.1,1200,1],[.5,.9,.1,1200,0],[.42,.92,.07,1000,1],[1,.9,.1,1500,0],[.42,.92,.07,1000,0],[1,.9,.1,1500,2]];
+async function read(src,b,i){
+  const [zw,zy,zh,W,mode]=Z[i%Z.length],lo=await text(crop(src,b.x,b.y+b.h*zy,b.w*zw,b.h*zh,W,mode)),found=[];
+  for(const r of parse(lo))found.push(...await resolve(r));
+  if(!found.length)return null;
+  const hi=await text(crop(src,b.x+b.w*.1,b.y,b.w*.72,b.h*.12,1000,mode?0:1)),L=norm(lo).replace(/ /g,'');
+  for(const c of found){c.nm=like(c.name,hi);c.s=c.nm+(c.abbr&&L.includes(norm(c.abbr))?.6:0)+(c.ab?.6:0)}
+  found.sort((a,b)=>b.s-a.s);return{best:found[0],all:found};
+}
+
+/* ---------- scanner ---------- */
+let stream,loop=0,paused=false,mode=1,votes={},last='',miss=0,pass=0,added=0,busy=false,torch=false;
+const hint=t=>$('hint').textContent=t;
+const bump=n=>{if(!$('scan').hidden){added+=n;$('cnt').textContent=added+(added>1?' ajoutées':' ajoutée')}};
+async function openScan(){
+  $('scan').hidden=false;added=0;bump(0);last='';votes={};document.body.style.overflow='hidden';resume();
+  const me=++loop;hint('Ouverture de la caméra…');
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw 0;
+    const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}});
+    if(me!==loop)return s.getTracks().forEach(t=>t.stop());
+    stream=s;$('vid').srcObject=s;await $('vid').play().catch(()=>{});$('torch').hidden=!s.getVideoTracks()[0].getCapabilities?.().torch;
+  }catch{if(me===loop)hint(isSecureContext&&self===top&&location.protocol==='https:'?'Caméra refusée ou absente. Autorise-la dans les réglages de Safari, ou choisis une photo.':'La caméra ne marche pas dans cet aperçu. Ouvre l’app depuis son adresse https dans Safari.');return}
+  hint('Préparation de la lecture (premier lancement plus long)…');
+  try{await worker();await index()}catch{if(me===loop)hint('Pas de connexion : la lecture ne peut pas démarrer.');return}
+  if(me===loop){idle();run(me)}
+}
+const idle=()=>hint('Cadre la carte dans le viseur, détection automatique');
+function closeScan(){loop++;stream?.getTracks().forEach(t=>t.stop());stream=null;torch=false;$('vid').srcObject=null;$('scan').hidden=true;$('hit').hidden=true;document.body.style.overflow='';after()}
+$('sx').onclick=closeScan;
+const pause=()=>paused=true,resume=()=>{paused=false;$('hit').hidden=true;$('shut').hidden=false;$('vf').className='';votes={}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function box(){
+  const v=$('vid'),W=innerWidth,H=innerHeight,k=Math.max(W/v.videoWidth,H/v.videoHeight),r=$('vf').getBoundingClientRect(),ox=(v.videoWidth*k-W)/2,oy=(v.videoHeight*k-H)/2;
+  return{x:(r.left+ox)/k,y:(r.top+oy)/k,w:r.width/k,h:r.height/k};
+}
+async function run(me){while(me===loop){if(!paused&&!busy&&$('vid').videoWidth&&!document.hidden)await once(false);await wait(120)}}
+async function once(force){
+  busy=true;const v=$('vid'),me=loop,g=document.createElement('canvas');
+  try{
+    g.width=v.videoWidth;g.height=v.videoHeight;g.getContext('2d').drawImage(v,0,0);const b=box();let r=null;
+    for(let i=0;i<(force?Z.length:1)&&!r;i++)r=await read(g,b,pass++);
+    if(me!==loop||paused)return;
+    if(!r){if(++miss>9){last='';votes={}}if(force)hint('Numéro illisible. Rapproche-toi, évite les reflets, ou utilise la recherche.');return}
+    miss=0;const c=r.best;votes[c.id]=(votes[c.id]||0)+1;
+    /* nom reconnu, ou même carte lue deux fois : évite une carte voisine sur un chiffre mal lu */
+    if(c.nm>=.55||(votes[c.id]>1&&c.nm>=.25)||votes[c.id]>2||force){if(c.id===last)return;await found(r)}
+    else hint('Je lis '+c.name+', ne bouge plus…');
+  }catch{if(force)hint('Lecture impossible. Vérifie ta connexion.')}
+  finally{busy=false}
+}
+async function found(r){
+  const me=loop,c=await get('cards/'+encodeURIComponent(r.best.id));if(me!==loop||paused)return;
+  last=c.id;votes={};navigator.vibrate?.(30);$('vf').className='ok';const v=versions(c)[0],p=quote(c,v).p;
+  if(mode===2){add(c,v);bump(1);hint(`${c.name} ajoutée, ${eur(p)}. Carte suivante.`);setTimeout(()=>{if(!paused)$('vf').className=''},900);return}
+  pause();hint(r.best.nm<.4&&r.all.length>1?'Plusieurs cartes possibles, vérifie le visuel':'Carte trouvée');hitCard(c,v,p,r.all);
+}
+function hitCard(c,v,p,all){
+  $('shut').hidden=true;$('hit').hidden=false;
+  $('hit').innerHTML=`<button data-card="${esc(c.id)}" aria-label="Voir la fiche">${im(c)}</button><div><strong>${esc(c.name)}</strong><span class="soft">${esc(c.set?.name)} · ${esc(c.localId)}<br>${V[v]}</span><div class="p">${p==null?'Sans cote':eur(p)}</div></div><div class="a"><button class="btn" id="hno">Pas la bonne</button><button class="btn go" id="hok">Ajouter</button></div>`;
+  $('hok').onclick=()=>{add(c,v);bump(1);toast(c.name+' ajoutée');resume();idle()};
+  $('hno').onclick=()=>{const l=all.filter(x=>x.id!==c.id);last='';pause();
+    show(`<h2>Quelle carte ?</h2><input id="hq" type="search" placeholder="Nom ou numéro, comme 138/103" aria-label="Rechercher la carte"><div class="grid" id="hg">${l.map(x=>tile(x)).join('')}</div>`);
+    let t;$('hq').oninput=e=>{clearTimeout(t);t=setTimeout(async()=>{const q=e.target.value.trim(),m=q.match(/^([a-z]*\d+)\s*\/\s*([a-z]*\d+)$/i);if(q.length<2)return;try{const x=m?await resolve({n:m[1],t:m[2]}):await byName(q);if($('hg'))$('hg').innerHTML=x.slice(0,60).map(y=>tile(y)).join('')||'<p>Aucune carte.</p>'}catch{toast('Recherche impossible')}},350)}};
+}
+$('shut').onclick=async()=>{if(!stream)return hint('Caméra indisponible. Choisis une photo.');hint('Lecture…');last='';while(busy)await wait(60);if(!paused)once(true)};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=+b.dataset.m;for(const x of $('seg').children)x.setAttribute('aria-pressed',x===b);resume();hint(mode===2?'Rafale : chaque carte reconnue est ajoutée seule, en version de base':'Cadre la carte dans le viseur, détection automatique')};
+$('torch').onclick=()=>{torch=!torch;stream?.getVideoTracks()[0].applyConstraints({advanced:[{torch}]}).catch(()=>toast('Lampe indisponible'))};
+$('sph').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;pause();$('hit').hidden=true;hint('Lecture de la photo…');const u=URL.createObjectURL(f),me=loop;
+  try{const i=new Image;i.src=u;await i.decode();const w=i.naturalWidth,h=i.naturalHeight;let r=null;
+    for(let m=0;m<Z.length&&!r;m++)r=await read(i,{x:0,y:0,w,h},m);
+    for(let m=0;m<2&&!r;m++){const t=await text(crop(i,0,0,w,h,Math.min(2400,Math.max(1500,w)),m)),all=[];for(const q of parse(t))all.push(...await resolve(q));for(const c of all){c.nm=like(c.name,t);c.s=c.nm+(c.abbr&&t.toUpperCase().includes(c.abbr)?.6:0)}all.sort((a,b)=>b.s-a.s);if(all.length)r={best:all[0],all}}
+    if(me!==loop)return;if(!r){resume();return hint('Numéro illisible sur cette photo. Cadre la carte de plus près.')}
+    const m=mode;mode=1;paused=false;await found(r);mode=m;
+  }catch{resume();hint('Photo illisible ou pas de connexion.')}finally{URL.revokeObjectURL(u)}
+};
+
+/* ---------- sauvegarde ---------- */
+$('opt').onclick=()=>{show(`<h2>Sauvegarde</h2><p>Ta collection est enregistrée sur cet iPhone uniquement. Ajoute l'app à l'écran d'accueil : sinon Safari peut effacer ses données après 7 jours sans visite. Exporte une copie de temps en temps.</p><button class="btn go" id="ex">Exporter ma collection</button><button class="btn" id="im2">Importer une sauvegarde</button><p class="soft sm">Visuels, noms et cotes : TCGdex, prix Cardmarket. Application personnelle, non affiliée à Pokémon, Nintendo ou Cardmarket.</p>`);
+  $('ex').onclick=async()=>{const f=new File([JSON.stringify(S)],'classeur-'+today()+'.json',{type:'application/json'});
+    if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch{}return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
+  $('im2').onclick=()=>$('imp').click()};
+$('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!Array.isArray(o.cards)||!o.cards.every(c=>c&&typeof c.k==='string'&&typeof c.id==='string'&&typeof c.name==='string'))throw 0;
+    let n=0;for(const c of o.cards)if(!S.cards.some(x=>x.k===c.k)){S.cards.push({...c,set:String(c.set||''),q:Math.max(1,+c.q||1),p:typeof c.p==='number'?c.p:null});n++}
+    for(const b of Array.isArray(o.books)?o.books:[])if(b?.id&&Array.isArray(b.k)&&!S.books.some(x=>x.id===b.id))S.books.push({id:String(b.id),n:String(b.n),k:b.k.map(String)});
+    if(!S.hist.length&&Array.isArray(o.hist))S.hist=o.hist.filter(h=>typeof h?.v==='number');snap();save();dlg.close();go('col');toast(n+' cartes importées')}catch{toast('Ce fichier n\'est pas une sauvegarde valide')}};
+
+go('col');refresh(false);
+}
+</script>
+</body>
+</html>
