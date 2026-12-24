@@ -110,7 +110,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 12</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 13</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -219,6 +219,7 @@ summary{list-style:none;display:flex;align-items:center;gap:10px;font-size:20px;
 /* couleur et mouvement */
 .setb{grid-column:1/-1;display:grid;grid-template-columns:86px 1fr auto;gap:14px;align-items:center;width:100%;text-align:start;background:#fff1;border-radius:20px;padding:10px 14px 10px 10px}
 .setb strong{font-size:17px;line-height:1.2;display:block}.setb span.soft{display:block}.setb .bar2{height:8px;margin-top:7px;display:block}.setb .lg{height:62px}
+.lg{position:relative;overflow:hidden}.lg em{position:absolute;inset:auto 0 0;background:var(--act);color:var(--on);font-style:normal;font-weight:750;font-size:12px;line-height:1.7;text-align:center}.lg .im:not(:has(img)){display:none}.lg:has(em) img{margin-bottom:16px}.lg .im{height:100%;aspect-ratio:63/88;padding:0;font-size:0}.lg .im img{max-width:none;max-height:none;margin:0}.lg:has(.im){padding:5px}
 .lg b{font-size:24px;font-weight:900;color:#fff}.lg:not(:has(img)){background:var(--cv)!important}.lg:has(img) b{display:none}
 dl{margin:0;background:#fff1;border-radius:20px;padding:4px 16px}dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid #fff2}dl div:first-child{border:0}dt{color:var(--soft)}dd{margin:0;font-weight:650;text-align:end}
 body{background:radial-gradient(120% 50vh at 100% 0,#5a2a6e,transparent) no-repeat,var(--bg)}
@@ -316,10 +317,16 @@ async function myPhoto(id,f){const u=URL.createObjectURL(f);try{const i=new Imag
     if(o)g.drawImage(o,0,0,600,838);else{const z=Math.max(600/a.width,838/a.height);g.drawImage(a,(600-a.width*z)/2,(838-a.height*z)/2,a.width*z,a.height*z)}
     const d=c.toDataURL('image/jpeg',.82);await idb('readwrite',s=>s.put(d,id));PH.set(id,d)}finally{URL.revokeObjectURL(u)}}
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG')return;const a=(i.dataset.alt||'').split('|').filter(Boolean);
-  if(a.length){i.src=a.shift();i.dataset.alt=a.join('|')}else if(i.dataset.cid!=null)lost(i);else i.remove()},true);
+  if(a.length){i.src=a.shift();i.dataset.alt=a.join('|')}else if(i.dataset.cid!=null)lost(i);else{const g=i.closest('.lg');i.remove();if(g?.dataset.setId)face(g)}},true);
 /* logo français, puis anglais, puis symbole, puis initiales */
 const ini=n=>String(n||'?').split(/[\s:'’&-]+/).filter(w=>w.length>2||/\d/.test(w)).slice(0,3).map(w=>/^\d/.test(w)?w:w[0].toUpperCase()).join('')||String(n||'?').slice(0,3);
-const logo=x=>{const l=(x.imgs||[]).filter(u=>/^https:\/\//.test(u));return`<span class="lg" style="--cv:${CV[[...String(x.id)].reduce((t,c)=>t+c.charCodeAt(0),0)%6]}"><b>${esc(ini(x.name))}</b>${l.length?`<img alt="" loading="lazy" src="${esc(l[0])}" data-alt="${esc(l.slice(1).join('|'))}">`:''}</span>`};
+const logo=x=>{const ok=u=>/^https:\/\//.test(u||''),l=(x.imgs||[]).filter(ok),real=l.some(u=>/\/logo\./.test(u)),tag=!real&&x.par?x.tag:'';if(tag)l.unshift(x.par);
+  return`<span class="lg" style="--cv:${CV[[...String(x.id)].reduce((t,c)=>t+c.charCodeAt(0),0)%6]}"${x.i!=null?` data-set-id="${esc(x.id)}"`:''}${x.i!=null&&!l.length?' data-face':''}><b>${esc(ini(x.name))}</b>${l.length?`<img alt="" loading="lazy" src="${esc(l[0])}" data-alt="${esc(l.slice(1).join('|'))}">`:''}${tag?`<em>${tag}</em>`:''}</span>`};
+/* ni logo ni symbole : la première carte illustrée de l'extension, chargée quand la ligne devient visible */
+async function face(g){const id=g.dataset.setId;if(!id||g.dataset.done)return;g.dataset.done=1;
+  try{const d=await get('sets/'+encodeURIComponent(id)),c=(await fill(d.cards,id)),k=c.find(y=>y.image)||c[0];if(k&&g.isConnected){g.querySelector('em')?.remove();g.insertAdjacentHTML('beforeend',im(k))}}catch{delete g.dataset.done}}
+const io=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){io.unobserve(e.target);face(e.target)}},{rootMargin:'200px'});
+const mo=new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches('[data-face]'))io.observe(n);n.querySelectorAll('[data-face]').forEach(g=>io.observe(g))}});mo.observe(document.body,{childList:true,subtree:true});
 /* visuels absents en français : ceux de la version anglaise */
 const en=p=>get('../en/'+p);
 async function fill(cs,id){if(cs.every(c=>c.image))return cs;const d=await en('sets/'+encodeURIComponent(id)).catch(()=>null);if(!d)return cs;const m=new Map(d.cards.map(c=>[c.id,c.image]));return cs.map(c=>c.image?c:{...c,image:m.get(c.id)})}
@@ -582,13 +589,15 @@ let idx=null,setId=null;
 /* index des extensions, sans les cartes du jeu mobile Pocket */
 async function index(){
   if(idx)return idx;
-  try{const o=JSON.parse(localStorage.getItem('idx2'));if(o&&Date.now()-o.t<864e5)return idx=o.s}catch{}
+  try{const o=JSON.parse(localStorage.getItem('idx3'));if(o&&Date.now()-o.t<864e5)return idx=o.s}catch{}
   const [sets,series,ens]=await Promise.all([get('sets'),get('series'),en('sets').catch(()=>[])]);const E=new Map(ens.map(s=>[s.id,s]));
   const pos=new Map(sets.map((s,i)=>[s.id,i]));
   const full=(await Promise.all(series.filter(s=>s.id!=='tcgp'&&!/pocket/i.test(s.name)).map(s=>get('series/'+encodeURIComponent(s.id)).catch(()=>null)))).filter(s=>s?.sets?.length);
   if(!full.length)throw Error('vide');
-  idx=full.map(s=>({id:s.id,name:s.name,sets:s.sets.map(x=>({id:x.id,name:x.name,imgs:[...new Set([x.logo&&x.logo+'.webp',E.get(x.id)?.logo&&E.get(x.id).logo+'.webp',(x.symbol||E.get(x.id)?.symbol)&&(x.symbol||E.get(x.id).symbol)+'.webp'].filter(Boolean))],o:x.cardCount?.official||0,n:x.cardCount?.total||0,i:pos.get(x.id)??-1})).sort((a,b)=>b.i-a.i)})).sort((a,b)=>b.sets[0].i-a.sets[0].i);
-  try{localStorage.setItem('idx2',JSON.stringify({t:Date.now(),s:idx}))}catch{}
+  /* logo du bloc pour ses promos et énergies : l'extension du même nom, sinon le logo du bloc, sinon la première extension qui en a un */
+  const lg=x=>x.logo||E.get(x.id)?.logo,par=s=>{const m=s.sets.find(x=>norm(x.name)===norm(s.name)&&lg(x)),u=(m&&lg(m))||s.logo||lg(s.sets.find(lg)||{});return u?u+'.webp':''},tag=n=>/promo/i.test(n)?'Promo':/[eé]nergie/i.test(n)?'Énergie':'';
+  idx=full.map(s=>({id:s.id,name:s.name,sets:s.sets.map(x=>({id:x.id,name:x.name,par:tag(x.name)?par(s):'',tag:tag(x.name),imgs:[...new Set([x.logo&&x.logo+'.webp',E.get(x.id)?.logo&&E.get(x.id).logo+'.webp',(x.symbol||E.get(x.id)?.symbol)&&(x.symbol||E.get(x.id).symbol)+'.webp'].filter(Boolean))],o:x.cardCount?.official||0,n:x.cardCount?.total||0,i:pos.get(x.id)??-1})).sort((a,b)=>b.i-a.i)})).sort((a,b)=>b.sets[0].i-a.sets[0].i);
+  try{localStorage.setItem('idx3',JSON.stringify({t:Date.now(),s:idx}))}catch{}
   return idx;
 }
 const owned=id=>new Set(S.cards.filter(c=>c.sid===id).map(c=>c.id)).size;
