@@ -61,6 +61,7 @@ nav button[aria-current=page]{background:var(--bg);color:var(--act)}
 <section class="view" id="v-col">
 <div class="head"><button class="rnd" id="maj" aria-label="Actualiser les cotes"><svg class="i"><use href="#r"/></svg></button><h1>Ma collection</h1><button class="rnd" id="opt" aria-label="Sauvegarde"><svg class="i"><use href="#d"/></svg></button></div>
 <div id="remind" hidden><strong>Pense à sauvegarder</strong><span id="rtxt"></span><div class="two"><button class="btn" id="rgo">Exporter</button><button class="btn" id="rlater">Demain</button></div></div>
+<div id="prog" hidden></div>
 <div class="box" id="sum" role="button" tabindex="0" aria-label="Voir le détail de la valeur"><div id="fan"></div><div id="tot">0,00 €</div><p class="soft sm" id="sub"></p><svg id="chart" aria-hidden="true"></svg><span id="det">Voir le détail<svg class="i"><use href="#n"/></svg></span></div>
 <div id="goal" hidden></div>
 <div class="row" id="ctools"><input id="q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans ma collection"><select id="fset" aria-label="Extension"></select><select id="sort" aria-label="Trier"><option value="new">Plus récentes</option><option value="val">Plus chères</option><option value="name">Nom</option><option value="num">Par extension</option></select></div>
@@ -110,7 +111,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 14</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 15</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -181,6 +182,10 @@ dialog::backdrop{background:#000b}
 .lgd{display:grid;grid-template-columns:12px minmax(0,1fr) auto 62px;gap:10px;align-items:center;text-align:start;min-height:36px;width:100%}.lgd i{width:12px;height:12px;border-radius:50%}.lgd b{text-align:end}
 .vbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;min-height:190px}.vbar>div{display:grid;justify-items:center;gap:6px}.vbar i{width:100%;max-width:56px;background:var(--act);border-radius:8px 8px 0 0}.vbar span{font-size:13px;white-space:nowrap;letter-spacing:-.03em}
 #call{width:100%;margin-top:18px}#cgrid{margin-bottom:22px}#call:not([hidden]){margin:0 0 22px}
+#prog{display:grid;gap:10px;margin-bottom:20px}#prog h2{margin:0 4px 2px}
+.pro{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:start;padding:12px 16px 12px 12px;border:1px solid var(--line)}.pro .lg{height:62px}.pro strong{display:block;font-size:17px;line-height:1.2}.pro .bar2{display:block;height:9px;margin:8px 0 5px}.pro>b{font-size:24px;font-weight:850;color:var(--act)}.pro small{font-size:14px;color:var(--soft);font-weight:600}.pro.full{border-color:var(--act)}
+.sp{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-bottom:12px;color:var(--ink)}.sp b{font-size:20px}#dinfo .chips{gap:6px;flex-wrap:nowrap}#dinfo .chips button{flex:auto;font-size:14px;padding:0 8px;white-space:nowrap}
+.gh{grid-column:1/-1;margin:6px 2px -4px}.miss .no .im img{filter:none}
 /* présentations : en-têtes collants, fiche, classeur, formulaire */
 :root{--cs:#2b1040}
 .nuit{--bg:#0d0c11;--box:#26252b;--box2:#34333b;--line:#46444f;--ink:#f6f5f8;--soft:#a3a0ad;--act:#5b9bff;--hot:#5b9bff;--on:#071326;--cs:#5b9bff;--up:#5fd08d;--down:#ff8b9a}
@@ -405,8 +410,20 @@ function party(c,p){
 document.addEventListener('pointermove',e=>{const b=e.target.closest?.('.big');if(!b)return;const q=b.getBoundingClientRect(),x=(e.clientX-q.left)/q.width,y=(e.clientY-q.top)/q.height;b.classList.add('hand');b.style.setProperty('--ry',(x-.5)*28+'deg');b.style.setProperty('--rx',(.5-y)*18+'deg');b.style.setProperty('--fx',x*100+'%')});
 for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>document.querySelectorAll('.big.hand').forEach(b=>{b.classList.remove('hand');b.style.cssText=''}));
 
-const setBar=(x,sub='')=>{const h=owned(x.id),n=x.n||0;return`<button class="setb" data-goset="${esc(x.id)}">${logo(x)}<span><strong>${esc(x.name)}</strong>${sub?`<span class="soft sm">${sub}</span>`:''}${n?`<span class="bar2"><i style="width:${Math.min(100,h/n*100)}%"></i></span>`:''}</span><span class="soft">${n?h+' / '+n:''}</span></button>`};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-goset]');if(!b||!b.dataset.goset)return;if(dlg.open)dlg.close();if(!$('scan').hidden)closeScan();$('dq').value='';setId=b.dataset.goset;go('dec');openSet(setId)});
+/* avancement : seules les cartes numérotées jusqu'au total imprimé comptent, les secrètes sont à part */
+const baseOf=x=>c=>!x.o||x.o>=(x.n||0)||(/^\d+$/.test(c.localId)&&+c.localId<=x.o);
+function prog(x){const m=new Map(S.cards.filter(c=>c.sid===x.id).map(c=>[c.id,c])),l=[...m.values()],h=l.filter(baseOf(x)).length;return{h,t:x.o&&x.o<(x.n||0)?x.o:x.n||x.o||0,sec:l.length-h}}
+let pall=false;
+function series(){
+  const on=S.cards.length>0;if(!on){$('prog').hidden=true;return}
+  if(!idx){$('prog').hidden=true;index().then(()=>{if(tab==='col')series()}).catch(()=>{});return}
+  const mine=new Set(S.cards.map(c=>c.sid)),l=idx.flatMap(e=>e.sets).filter(x=>mine.has(x.id)).map(x=>({x,...prog(x)})).filter(e=>e.t),full=e=>e.h>=e.t;
+  l.sort((a,b)=>full(a)-full(b)||b.h/b.t-a.h/a.t||b.x.i-a.x.i);$('prog').hidden=!l.length;
+  $('prog').innerHTML=`<h2>Mes séries en cours</h2>${(pall?l:l.slice(0,3)).map(e=>{const k=e.t-e.h;return`<button class="box pro${full(e)?' full':''}" data-goset="${esc(e.x.id)}" data-sf="${full(e)?'all':'no'}">${logo(e.x)}<span><strong>${esc(e.x.name)}</strong><span class="bar2"><i style="width:${Math.max(2,e.h/e.t*100)}%"></i></span><span class="soft sm">${full(e)?'Série complète':k+' manquante'+(k>1?'s':'')}${e.sec?` · ${e.sec} secrète${e.sec>1?'s':''}`:''}</span></span><b>${e.h}<small> / ${e.t}</small></b></button>`}).join('')}${l.length>3?`<button class="btn" id="pmore">${pall?'Réduire':`Voir mes ${l.length} séries`}</button>`:''}`;
+  if($('pmore'))$('pmore').onclick=()=>{pall=!pall;series()};
+}
+const setBar=(x,sub='')=>{const{h,t:n}=prog(x);return`<button class="setb" data-goset="${esc(x.id)}">${logo(x)}<span><strong>${esc(x.name)}</strong>${sub?`<span class="soft sm">${sub}</span>`:''}${n?`<span class="bar2"><i style="width:${Math.min(100,h/n*100)}%"></i></span>`:''}</span><span class="soft">${n?h+' / '+n:''}</span></button>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-goset]');if(!b||!b.dataset.goset)return;if(dlg.open)dlg.close();if(!$('scan').hidden)closeScan();$('dq').value='';from=tab==='dec'?from:tab;setId=b.dataset.goset;sf=b.dataset.sf||'all';go('dec');openSet(setId)});
 
 /* ---------- collection ---------- */
 function col(){
@@ -429,7 +446,7 @@ function col(){
   for(const b of $('cgrid').querySelectorAll('.c'))b.classList.toggle('top3',top.has(b.dataset.k));
   const u=new Set(S.cards.map(c=>c.id)).size,P=[5,10,25,50,100,200,350,500,750,1000,1500,2000,3000,5000,10000],k=P.findIndex(x=>x>u);
   $('goal').hidden=!n||k<0;if(k>=0)$('goal').innerHTML=`<span>${u} différente${u>1?'s':''}</span><span class="bar2"><i style="width:${u/P[k]*100}%"></i></span><span>Palier ${P[k]}</span>`;
-  remind();chart();
+  remind();chart();series();
 }
 /* rappel : changements non exportés depuis plus de 7 jours */
 const DAY=864e5,touch=()=>{S.dirty||=Date.now()};
@@ -482,7 +499,7 @@ async function sheet(id,k){
     dlg.style.setProperty('--ty',tint(c));
     pane2(esc(c.name),`<button class="rnd" id="flag" aria-label="Changer la langue du visuel">${eng?'<b>EN</b>':'<svg viewBox="0 0 30 21" width="30" style="border-radius:4px"><path fill="#2039a0" d="M0 0h10v21H0z"/><path fill="#fff" d="M10 0h10v21H10z"/><path fill="#e8434b" d="M20 0h10v21H20z"/></svg>'}</button>`,'',
 `<div class="big">${im(eng?{...c,image:c.image?.replace('/fr/','/en/')}:c,'high')}</div><button class="btn myp" id="myp">Aucun visuel trouvé : utiliser ma photo</button>
-${sid?`<button class="setp" data-goset="${esc(sid)}">${logo(sx||{id:sid,name:c.set?.name||own?.set})}<strong>${esc(sx?.name||c.set?.name||own?.set)}<span class="soft sm">${owned(sid)} / ${off||sd?.cards?.length||'–'} possédées</span></strong></button>`:''}
+${sid?`<button class="setp" data-goset="${esc(sid)}">${logo(sx||{id:sid,name:c.set?.name||own?.set})}<strong>${esc(sx?.name||c.set?.name||own?.set)}<span class="soft sm">${sx?prog(sx).h+' / '+prog(sx).t:owned(sid)+' / '+(off||sd?.cards?.length||'–')} possédées</span></strong></button>`:''}
 <h3>Variantes et gradation</h3>
 <div class="chips">${vs.map(x=>`<button data-v="${x}" aria-pressed="${x===v}">${V[x]||x}</button>`).join('')}<button id="gr" aria-pressed="${gr}" style="margin-left:auto">Gradée</button></div>
 ${gr?`<div class="grd">${sel('gs','Société',['PSA','BGS','CGC','PCA','CCC'],gs)}${sel('gn','Note',['10','9.5','9','8.5','8','7','6','5','4','3','2','1'],gn)}<input id="gp" inputmode="decimal" placeholder="Prix €" aria-label="Prix estimé" value="${esc(gp)}"></div><p class="soft sm">Cardmarket ne cote pas les cartes gradées : saisis ta propre estimation.</p>`:''}
@@ -614,8 +631,8 @@ let ready=false;
 async function discover(){
   if(setId||$('dq').value)return;
   let s;try{s=await index()}catch{$('series').innerHTML='<p>Impossible de charger les extensions. Vérifie ta connexion, puis rouvre cet onglet.</p>';return}
-  $('series').innerHTML=s.map((e,i)=>`<details${i?'':' open'}><summary>${esc(e.name)} <span class="soft">${e.sets.length}</span></summary>${e.sets.map(x=>`<button class="box st" data-set="${esc(x.id)}">${logo(x)}<strong>${esc(x.name)}</strong><span class="own${owned(x.id)?' has':''}"><b>${owned(x.id)} / ${x.o||x.n}</b>possédées</span><svg class="i"><use href="#n"/></svg></button>`).join('')}</details>`).join('');
-  $('series').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>openSet(b.dataset.set));
+  $('series').innerHTML=s.map((e,i)=>`<details${i?'':' open'}><summary>${esc(e.name)} <span class="soft">${e.sets.length}</span></summary>${e.sets.map(x=>`<button class="box st" data-set="${esc(x.id)}">${logo(x)}<strong>${esc(x.name)}</strong><span class="own${owned(x.id)?' has':''}"><b>${prog(x).h} / ${prog(x).t}</b>possédées</span><svg class="i"><use href="#n"/></svg></button>`).join('')}</details>`).join('');
+  $('series').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{sf='all';from='dec';openSet(b.dataset.set)});
   if(!ready){ready=true;flow(s).catch(()=>{ready=false})}
 }
 async function flow(s){
@@ -631,15 +648,20 @@ async function flow(s){
   F.scrollLeft=(B[1]?.offsetLeft-B[0].offsetLeft)*Math.min(2,B.length-1)||0;lay();
 }
 function pane(on,t){$('dhome').hidden=on;$('dres').hidden=!on;$('dback').hidden=!on;$('dtitle').textContent=t||'Découvrir'}
+let sf='all',from='dec';
 async function openSet(id){
-  setId=id;const k=S.cards.filter(c=>c.sid===id);pane(true,'Extension');$('dinfo').textContent='Chargement…';$('dgrid').innerHTML='';
+  const again=setId===id&&$('dgrid').dataset.id===id;setId=id;pane(true,'Extension');if(!again){$('dinfo').textContent='Chargement…';$('dgrid').innerHTML='';$('dgrid').dataset.id=''}
   try{const d={...await get('sets/'+encodeURIComponent(id))};if(setId!==id)return;
-    const h=new Set(k.map(c=>c.id));$('dtitle').textContent=d.name;$('dinfo').textContent=`${h.size} possédée${h.size>1?'s':''} sur ${d.cards.length}. Les cartes manquantes sont grisées.`;
-    const pt=()=>$('dgrid').innerHTML=d.cards.map(c=>tile(c,{cls:h.has(c.id)?'':'no'})).join('');pt();
+    const x=idx?.flatMap(e=>e.sets).find(y=>y.id===id)||{id,name:d.name,o:d.cardCount?.official||0,n:d.cards.length},B=baseOf(x);$('dtitle').textContent=d.name;$('dgrid').dataset.id=id;
+    const pt=()=>{const h=new Set(S.cards.filter(c=>c.sid===id).map(c=>c.id)),P=prog(x),miss=d.cards.filter(c=>!h.has(c.id)),mb=miss.filter(B),ms=miss.filter(c=>!B(c)),T=c=>tile(c,{cls:h.has(c.id)?'':'no'}),H=t=>`<h2 class="gh">${t}</h2>`;
+      $('dinfo').innerHTML=`<span class="sp"><b>${P.h} / ${P.t}</b><span class="bar2"><i style="width:${P.t?P.h/P.t*100:0}%"></i></span>${P.sec?`<span class="soft">+ ${P.sec} secrète${P.sec>1?'s':''}</span>`:''}</span><span class="chips">${[['all','Toutes',d.cards.length],['no','Manquantes',miss.length],['ok','Possédées',h.size]].map(([k,t,n])=>`<button data-sf2="${k}" aria-pressed="${k===sf}">${t} ${n}</button>`).join('')}</span>`;
+      $('dgrid').innerHTML=sf==='ok'?d.cards.filter(c=>h.has(c.id)).map(T).join('')||'<p class="soft gh">Aucune carte de cette extension pour l’instant.</p>':sf==='no'?(mb.length?H(`${mb.length} pour finir la série`)+mb.map(T).join(''):H('Série complète'))+(ms.length?H(`${ms.length} secrète${ms.length>1?'s':''} en plus`)+ms.map(T).join(''):''):d.cards.map(T).join('');
+      $('dgrid').classList.toggle('miss',sf==='no');
+      $('dinfo').querySelectorAll('[data-sf2]').forEach(b=>b.onclick=()=>{sf=b.dataset.sf2;pt()})};pt();
     if(d.cards.some(c=>!c.image)){d.cards=await fill(d.cards,id);if(setId===id)pt()}
-  }catch{$('dinfo').textContent='Extension indisponible. Vérifie ta connexion.'}
+  }catch{if(setId===id&&!again)$('dinfo').textContent='Extension indisponible. Vérifie ta connexion.'}
 }
-$('dback').onclick=()=>{setId=null;$('dq').value='';pane(false);discover()};
+$('dback').onclick=()=>{setId=null;$('dq').value='';pane(false);if(from!=='dec'){const t=from;from='dec';go(t)}else discover()};
 let dt;$('dq').addEventListener('input',()=>{clearTimeout(dt);dt=setTimeout(()=>search($('dq').value.trim()),350)});
 /* recherche dans la liste complète, sans tenir compte des accents ; extensions récentes d'abord */
 async function byName(q){
@@ -648,7 +670,7 @@ async function byName(q){
 }
 async function search(q){
   if(q.length<2){setId=null;pane(false);return discover()}
-  setId=null;pane(true,'Recherche');$('dinfo').textContent='Recherche…';$('dgrid').innerHTML='';
+  setId=null;$('dgrid').dataset.id='';$('dgrid').classList.remove('miss');pane(true,'Recherche');$('dinfo').textContent='Recherche…';$('dgrid').innerHTML='';
   try{const m=q.match(/^([a-z]*\d+)\s*\/\s*([a-z]*\d+)$/i);
     const l=m?await resolve({n:m[1],t:m[2]}):await byName(q);
     if($('dq').value.trim()!==q)return;
