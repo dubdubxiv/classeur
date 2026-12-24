@@ -61,11 +61,10 @@ nav button[aria-current=page]{background:var(--bg);color:var(--act)}
 <section class="view" id="v-col">
 <div class="head"><button class="rnd" id="maj" aria-label="Actualiser les cotes"><svg class="i"><use href="#r"/></svg></button><h1>Ma collection</h1><button class="rnd" id="opt" aria-label="Sauvegarde"><svg class="i"><use href="#d"/></svg></button></div>
 <div id="remind" hidden><strong>Pense à sauvegarder</strong><span id="rtxt"></span><div class="two"><button class="btn" id="rgo">Exporter</button><button class="btn" id="rlater">Demain</button></div></div>
-<div class="row" id="ctools"><input id="q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans ma collection"><select id="fset" aria-label="Extension"></select><select id="sort" aria-label="Trier"><option value="new">Plus récentes</option><option value="val">Plus chères</option><option value="name">Nom</option><option value="num">Par extension</option></select></div>
-<div class="grid" id="cgrid"></div>
-<button class="btn" id="call" hidden></button>
 <div class="box" id="sum" role="button" tabindex="0" aria-label="Voir le détail de la valeur"><div id="fan"></div><div id="tot">0,00 €</div><p class="soft sm" id="sub"></p><svg id="chart" aria-hidden="true"></svg><span id="det">Voir le détail<svg class="i"><use href="#n"/></svg></span></div>
 <div id="goal" hidden></div>
+<div class="row" id="ctools"><input id="q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans ma collection"><select id="fset" aria-label="Extension"></select><select id="sort" aria-label="Trier"><option value="new">Plus récentes</option><option value="val">Plus chères</option><option value="name">Nom</option><option value="num">Par extension</option></select></div>
+<div class="grid" id="cgrid"></div>
 <div class="none" id="cnone"><p class="soft">Scanne ta première carte : elle apparaît ici avec son visuel officiel et sa cote Cardmarket.</p><button class="btn go" data-go="scan">Scanner une carte</button></div>
 </section>
 
@@ -111,7 +110,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 11</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 12</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -404,8 +403,8 @@ function col(){
   const q=norm($('q').value),f=$('fset').value,by={new:(a,b)=>b.t-a.t,val:(a,b)=>(b.p||0)-(a.p||0),name:(a,b)=>a.name.localeCompare(b.name,'fr'),num:(a,b)=>a.set.localeCompare(b.set,'fr')||num(a.localId)-num(b.localId)};
   const l=S.cards.filter(c=>(!f||c.set===f)&&(!q||norm(c.name+' '+c.localId+' '+c.set).includes(q))).sort(by[$('sort').value]);
   const T=c=>tile(c,{k:c.k,q:c.q,g:c.g,price:c.p}),grp=$('sort').value==='num',sx=new Map((idx||[]).flatMap(e=>e.sets).map(x=>[x.id,x]));
-  const all=S.full||grp||q||f;$('call').hidden=l.length<=9||grp||!!q||!!f;$('call').textContent=S.full?'Réduire':`Voir mes ${l.length} cartes`;$('sum').hidden=!n;
-  $('cgrid').innerHTML=grp?l.map((c,i)=>(i&&l[i-1].sid===c.sid&&l[i-1].set===c.set?'':setBar(sx.get(c.sid)||{id:c.sid,name:c.set}))+T(c)).join(''):(all?l:l.slice(0,9)).map(T).join('');
+  $('sum').hidden=!n;
+  $('cgrid').innerHTML=grp?l.map((c,i)=>(i&&l[i-1].sid===c.sid&&l[i-1].set===c.set?'':setBar(sx.get(c.sid)||{id:c.sid,name:c.set}))+T(c)).join(''):l.map(T).join('');
   if(grp&&!idx)index().then(()=>{if(tab==='col'&&$('sort').value==='num')col()}).catch(()=>{});heal();
   /* éventail des 3 plus belles cartes, palier suivant, rappel */
   const best=S.cards.slice().sort((a,b)=>(b.p||0)-(a.p||0)).slice(0,3),top=new Set(n>5?best.map(c=>c.k):[]);
@@ -434,7 +433,6 @@ for(const i of['q','fset','sort'])$(i).addEventListener('input',col);
 const ro=new ResizeObserver(chart);ro.observe($('sum'));
 $('sum').onclick=e=>{if(!e.target.closest('[data-card]'))go('val')};$('sum').onkeydown=e=>{if(e.target===$('sum')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('val')}};
 $('maj').onclick=()=>refresh(true);
-$('call').onclick=()=>{S.full=!S.full;save();col();if(!S.full)scrollTo(0,0)};
 
 /* ---------- fiche carte ---------- */
 const pane2=(title,left,right,body,foot='')=>{dlg.innerHTML=`<div class="ph">${left||'<span></span>'}<strong>${title}</strong>${right||'<button class="rnd" data-x aria-label="Fermer"><svg class="i"><use href="#x"/></svg></button>'}</div><div class="sh">${body}</div>${foot?`<div class="ft">${foot}</div>`:''}`;if(!dlg.open)dlg.showModal()};
