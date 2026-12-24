@@ -64,7 +64,7 @@ nav button[aria-current=page]{background:var(--bg);color:var(--act)}
 <div class="row" id="ctools"><input id="q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans ma collection"><select id="fset" aria-label="Extension"></select><select id="sort" aria-label="Trier"><option value="new">Plus récentes</option><option value="val">Plus chères</option><option value="name">Nom</option><option value="num">Par extension</option></select></div>
 <div class="grid" id="cgrid"></div>
 <button class="btn" id="call" hidden></button>
-<div class="box" id="sum"><div id="fan"></div><div id="tot">0,00 €</div><p class="soft sm" id="sub"></p><svg id="chart" aria-hidden="true"></svg></div>
+<div class="box" id="sum" role="button" tabindex="0" aria-label="Voir le détail de la valeur"><div id="fan"></div><div id="tot">0,00 €</div><p class="soft sm" id="sub"></p><svg id="chart" aria-hidden="true"></svg><span id="det">Voir le détail<svg class="i"><use href="#n"/></svg></span></div>
 <div id="goal" hidden></div>
 <div class="none" id="cnone"><p class="soft">Scanne ta première carte : elle apparaît ici avec son visuel officiel et sa cote Cardmarket.</p><button class="btn go" data-go="scan">Scanner une carte</button></div>
 </section>
@@ -111,9 +111,14 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 10</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 11</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
+
+<section class="view" id="v-val" hidden>
+<div class="head"><button class="rnd" data-go="col" aria-label="Retour à ma collection"><svg class="i"><use href="#b"/></svg></button><h1>Valeur de ma collection</h1></div>
+<div id="vbody"></div>
+</section>
 
 <nav id="nav" aria-label="Navigation"></nav>
 <div id="toast" role="status" hidden></div>
@@ -166,6 +171,16 @@ dialog::backdrop{background:#000b}
 
 <style>
 .myp{display:none}.big:not(:has(img))+.myp{display:block}
+:root{--d1:#ffcf3f;--d2:#ff6b6b;--d3:#3fdcc6;--d4:#8fa8ff;--d5:#a58bbd}.nuit{--d1:#5b9bff;--d2:#ff7f8a;--d3:#4fd1b5;--d4:#e0b04a;--d5:#77747f}
+#sum{cursor:pointer}#det{position:absolute;right:16px;bottom:12px;display:flex;align-items:center;gap:2px;font-weight:700;font-size:14px}#det svg{width:18px;height:18px}
+.vb{background:var(--box);border:1px solid var(--line);border-radius:26px;padding:20px 18px;display:grid;gap:12px}.vb p{margin:0}#vbody h2{margin:28px 4px 12px}
+.vt{font-size:clamp(38px,12vw,52px);font-weight:850;line-height:1;font-variant-numeric:tabular-nums}
+.v2{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding-bottom:16px;margin-top:4px}.v2>div+div{border-left:1px solid var(--line);padding-left:18px}.v2 b{display:block;font-size:19px}
+.v3{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-weight:650}.v3 b{font-size:23px}.v3 .soft{flex-basis:100%;font-weight:500}.v3 .up{color:#6fe0a3}.v3 .dn{color:#ff9aa6}
+.hb>div{display:flex;align-items:center;gap:10px;margin-top:3px}.hb i{height:24px;border-radius:0 8px 8px 0;display:block}.hb b{font-size:17px}
+.don{width:min(100%,250px);margin:auto;display:block}.dn1{fill:var(--ink);font-size:36px;font-weight:850;text-anchor:middle}.dn2{fill:var(--soft);font-size:14px;text-anchor:middle}
+.lgd{display:grid;grid-template-columns:12px minmax(0,1fr) auto 62px;gap:10px;align-items:center;text-align:start;min-height:36px;width:100%}.lgd i{width:12px;height:12px;border-radius:50%}.lgd b{text-align:end}
+.vbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;min-height:190px}.vbar>div{display:grid;justify-items:center;gap:6px}.vbar i{width:100%;max-width:56px;background:var(--act);border-radius:8px 8px 0 0}.vbar span{font-size:13px;white-space:nowrap;letter-spacing:-.03em}
 #call{width:100%;margin-top:18px}#cgrid{margin-bottom:22px}#call:not([hidden]){margin:0 0 22px}
 /* présentations : en-têtes collants, fiche, classeur, formulaire */
 :root{--cs:#2b1040}
@@ -338,16 +353,16 @@ function rec(o){if(o.p==null||o.g)return;const h=o.h||=[],d=dn(),a=h.at(-1),b=h.
 /* g : carte gradée {s:société, n:note, p:prix saisi} ; Cardmarket ne cote que les cartes non gradées */
 function add(c,v,q=1,etat='Near Mint',g=null){
   const k=c.id+'|'+v+(g?'|'+g.s+g.n:''),z=quote(c,v);let o=S.cards.find(x=>x.k===k);
-  if(o){o.q+=q;if(g){if(g.p!=null)o.p=g.p}else o.p=z.p??o.p}
-  else S.cards.push(o={k,id:c.id,name:c.name,localId:c.localId,image:c.image,set:c.set?.name||'',sid:c.set?.id||'',v,etat,q,p:g?g.p:z.p??null,a30:g?null:z.a30??null,t:Date.now(),...(g?{g:{s:g.s,n:g.n}}:{})});
+  if(o){o.q+=q;if(g){if(g.p!=null)o.p=g.p}else{o.p=z.p??o.p;o.a7=z.a7??null;o.a1=z.a1??null}}
+  else S.cards.push(o={k,id:c.id,name:c.name,localId:c.localId,image:c.image,set:c.set?.name||'',sid:c.set?.id||'',v,etat,q,p:g?g.p:z.p??null,a30:g?null:z.a30??null,a7:g?null:z.a7??null,a1:g?null:z.a1??null,t:Date.now(),...(g?{g:{s:g.s,n:g.n}}:{})});
   rec(o);touch();snap();save();col();return o;
 }
 async function refresh(force){
-  if(!S.cards.length||(!force&&S.maj===today()))return;
+  if(!S.cards.length||(!force&&S.maj===today()&&S.cards.every(c=>c.g||c.a7!==undefined)))return;
   const ids=[...new Set(S.cards.map(c=>c.id))];let ok=0;$('maj').disabled=true;
-  const work=async()=>{for(let id;id=ids.pop();){mem.delete('cards/'+id);try{const c=await get('cards/'+id);ok++;for(const o of S.cards)if(o.id===id){const z=quote(c,o.v);if(z.p!=null&&!o.g){o.p=z.p;o.a30=z.a30??null;rec(o)}if(c.image)o.image=c.image}}catch{}}};
+  const work=async()=>{for(let id;id=ids.pop();){mem.delete('cards/'+id);try{const c=await get('cards/'+id);ok++;for(const o of S.cards)if(o.id===id){const z=quote(c,o.v);if(z.p!=null&&!o.g){o.p=z.p;o.a30=z.a30??null;o.a7=z.a7??null;o.a1=z.a1??null;rec(o)}if(c.image)o.image=c.image}}catch{}}};
   await Promise.all([1,2,3,4].map(work));$('maj').disabled=false;
-  if(ok){S.maj=today();snap();save();col()}
+  if(ok){S.maj=today();snap();save();col();if(tab==='val')valeur()}
   if(force)toast(ok?'Cotes actualisées':'Pas de connexion à TCGdex');
 }
 
@@ -357,9 +372,9 @@ let tab='col';
 $('nav').innerHTML=tabs.map(([i,s,n])=>`<button data-go="${i}"><svg class="i"><use href="#${s}"/></svg>${n}</button>`).join('');
 function go(t){
   if(t==='scan')t='add';
-  tab=t;for(const x of['col','liv','dec','add'])$('v-'+x).hidden=x!==t;
-  for(const b of $('nav').children)b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
-  scrollTo(0,0);({col,liv:livres,dec:discover,add:addView})[t]();
+  tab=t;for(const x of['col','liv','dec','add','val'])$('v-'+x).hidden=x!==t;
+  for(const b of $('nav').children)b.dataset.go===(t==='val'?'col':t)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  scrollTo(0,0);({col,liv:livres,dec:discover,add:addView,val:valeur})[t]();
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);const c=e.target.closest('[data-card]');if(c)sheet(c.dataset.card,c.dataset.k)});
 
@@ -417,6 +432,7 @@ function chart(){
 }
 for(const i of['q','fset','sort'])$(i).addEventListener('input',col);
 const ro=new ResizeObserver(chart);ro.observe($('sum'));
+$('sum').onclick=e=>{if(!e.target.closest('[data-card]'))go('val')};$('sum').onkeydown=e=>{if(e.target===$('sum')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('val')}};
 $('maj').onclick=()=>refresh(true);
 $('call').onclick=()=>{S.full=!S.full;save();col();if(!S.full)scrollTo(0,0)};
 
@@ -431,7 +447,7 @@ function pcurve(z,h,rg){
   const d=dn(),own=h.filter(e=>e[0]>=d-rg);let P,lab,note;
   if(own.length>1&&own.at(-1)[0]-own[0][0]>1){const a=own[0][0],b=own.at(-1)[0];P=own.map(e=>[(e[0]-a)/(b-a),e[1]]);const f=n=>new Date(n*864e5).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'UTC'});lab=[[0,f(a)],[1,f(b)]];note='Relevés de ton app'}
   else{const m=[['30 j',z.a30,30],['7 j',z.a7,7],['1 j',z.a1,1],['Auj.',z.p,0]].filter(e=>e[1]!=null&&e[2]<=Math.max(7,rg));if(m.length<2)return null;P=m.map((e,i)=>[i/(m.length-1),e[1]]);lab=m.map((e,i)=>[i/(m.length-1),e[0]]);note='Moyennes Cardmarket, en attendant tes relevés'}
-  const vs=P.map(e=>e[1]),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.2||hi*.1||.1,A=Math.max(0,lo-pad),B=hi+pad,W=276,X=x=>4+x*W,Y=v=>12+(B-v)/(B-A)*120,D=B<1?2:B<20?1:0;
+  const vs=P.map(e=>e[1]),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.2||hi*.1||.1,A=Math.max(0,lo-pad),B=hi+pad,W=276,X=x=>4+x*W,Y=v=>12+(B-v)/(B-A)*120,D=B-A<1.5?2:B-A<15?1:0;
   let p=`M${X(P[0][0])} ${Y(P[0][1])}`;for(let i=1;i<P.length;i++){const m=(X(P[i-1][0])+X(P[i][0]))/2;p+=` C${m} ${Y(P[i-1][1])} ${m} ${Y(P[i][1])} ${X(P[i][0])} ${Y(P[i][1])}`}
   const gr=[.15,.5,.85].map(t=>{const v=A+(B-A)*t;return`<path d="M4 ${Y(v)}H${4+W}" stroke="#fff3" stroke-dasharray="3 4"/><text x="${W+12}" y="${Y(v)+4}">${v.toFixed(D).replace('.',',')} €</text>`}).join('');
   return{pct:P[0][1]?(P.at(-1)[1]/P[0][1]-1)*100:0,note,svg:`<svg class="pc" viewBox="0 0 340 164" role="img" aria-label="Évolution de la cote">${gr}<path d="${p} V136 H4Z" fill="var(--act)" opacity=".16"/><path d="${p}" fill="none" stroke="var(--act)" stroke-width="3" stroke-linecap="round"/>${lab.map(([x,t],i)=>`<text x="${X(x)}" y="158" text-anchor="${i?(i===lab.length-1?'end':'middle'):'start'}">${t}</text>`).join('')}</svg>`};
@@ -476,7 +492,7 @@ ${p==null?'':`<div class="stat"><div><b>${eur(z.low)}</b>Prix bas</div><div><b>$
     if($('etat'))$('etat').onchange=e=>{E().etat=e.target.value;commit();paint()};
     if($('ep'))$('ep').onchange=e=>{const n=parseFloat(e.target.value.replace(/\s/g,'').replace(',','.'));E().p=n>=0?n:null;commit();paint()};
     on('[data-del]',b=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Appuie encore pour confirmer';return}const o=E();S.cards=S.cards.filter(x=>x!==o);S.books.forEach(b=>b.k=b.k.filter(x=>x!==o.k));ed=null;commit();paint()});
-    on('#pre',async b=>{b.disabled=true;mem.delete('cards/'+encodeURIComponent(id));try{const n=await card(id);if(asked!==id)return;c=n;for(const o of S.cards)if(o.id===id&&!o.g){const z=quote(c,o.v);if(z.p!=null){o.p=z.p;o.a30=z.a30??null;rec(o)}}snap();save();after();paint();toast('Cote actualisée')}catch{b.disabled=false;toast('Pas de connexion')}});
+    on('#pre',async b=>{b.disabled=true;mem.delete('cards/'+encodeURIComponent(id));try{const n=await card(id);if(asked!==id)return;c=n;for(const o of S.cards)if(o.id===id&&!o.g){const z=quote(c,o.v);if(z.p!=null){o.p=z.p;o.a30=z.a30??null;o.a7=z.a7??null;o.a1=z.a1??null;rec(o)}}snap();save();after();paint();toast('Cote actualisée')}catch{b.disabled=false;toast('Pas de connexion')}});
     on('#myp',()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{if(!f.files[0])return;try{await myPhoto(id,f.files[0]);after();if(asked===id)paint();toast('Photo enregistrée')}catch{toast('Photo illisible')}};f.click()});
     on('[data-add]',()=>{const n=parseFloat(gp.replace(/\s/g,'').replace(',','.')),g=gr?{s:gs,n:gn,p:n>=0?n:null}:null;add(c,v,1,etat,g);bump(1);after();paint();party(c,g?g.p:quote(c,v).p)});
     on('#bkb',()=>{if(!mine.length)return toast('Ajoute d’abord la carte à ta collection');bk=!bk;paint()});
@@ -485,7 +501,7 @@ ${p==null?'':`<div class="stat"><div><b>${eur(z.low)}</b>Prix bas</div><div><b>$
   }
   paint();
 }
-function after(){tab==='col'?col():tab==='liv'?livres():tab==='dec'&&setId&&openSet(setId)}
+function after(){tab==='col'?col():tab==='liv'?livres():tab==='val'?valeur():tab==='dec'&&setId&&openSet(setId)}
 
 /* ---------- livres ---------- */
 /* emblèmes originaux, tracés sur 48 × 48 */
@@ -528,6 +544,40 @@ function bookForm(b=null,first=null){
 }
 $('lback').onclick=()=>{bid=null;livres()};
 $('ladd').onclick=()=>bookForm(S.books.find(x=>x.id===bid)||null);
+
+/* ---------- valeur ---------- */
+let vrg=7;
+/* prix de référence d'une carte au début de la période : relevé de l'app s'il existe, sinon moyenne Cardmarket */
+function past(o,rg){const h=(o.h||[]).filter(e=>e[0]>=dn()-rg);if(h.length>1&&h.at(-1)[0]-h[0][0]>1)return h[0][1];return rg<=7?o.a7:o.a30}
+function valeur(){
+  const C=S.cards,sum=(l,f)=>l.reduce((t,c)=>t+(f(c)||0)*c.q,0),n=l=>l.reduce((t,c)=>t+c.q,0),tot=total(),raw=C.filter(c=>!c.g),gr=C.filter(c=>c.g),pct=x=>x.toFixed(1).replace('.',',')+' %',pl=(k,w)=>k+' '+w+(k>1?'s':'');
+  if(!C.length)return go('col');
+  /* évolution à cartes constantes : seules les cartes comparables comptent, pas les ajouts */
+  const cmp=raw.filter(c=>c.p!=null&&past(c,vrg)>0),was=sum(cmp,c=>past(c,vrg)),now=sum(cmp,c=>c.p),d=now-was;
+  const days=[...new Set(cmp.flatMap(c=>(c.h||[]).map(e=>e[0])))].sort((a,b)=>a-b),H=days.map(t=>[t,sum(cmp,c=>{const h=c.h||[];let v=h[0]?.[1]??c.p;for(const e of h)if(e[0]<=t)v=e[1];return v})]);
+  const Z={p:now};for(const k of['a1','a7','a30'])Z[k]=sum(cmp,c=>c[k]??c.p);
+  const cu=cmp.length?pcurve(Z,H,vrg):null;
+  const mv=[0,0,0];for(const c of cmp){const x=c.p/past(c,vrg)-1;mv[x>.02?0:x<-.02?2:1]+=c.q}const M=Math.max(1,...mv);
+  /* extensions */
+  const by=new Map;for(const c of C)if(c.p){const e=by.get(c.set)||{n:c.set||'Sans extension',id:c.sid,v:0};e.v+=c.p*c.q;by.set(c.set,e)}
+  let ex=[...by.values()].sort((a,b)=>b.v-a.v);const nx=ex.length;if(nx>5)ex=[...ex.slice(0,4),{n:'Autres extensions',id:'',v:ex.slice(4).reduce((t,e)=>t+e.v,0)}];
+  const K=['var(--d1)','var(--d2)','var(--d3)','var(--d4)','var(--d5)'],R=78,P=2*Math.PI*R,gap=ex.length>1?5:0;let at=0;
+  const arcs=ex.map((e,i)=>{const L=e.v/tot*P,o=`<circle cx="110" cy="110" r="${R}" fill="none" stroke="${K[i]}" stroke-width="32" stroke-dasharray="${Math.max(1.5,L-gap)} ${P}" stroke-dashoffset="${-at-gap/2}" transform="rotate(-90 110 110)"/>`;at+=L;return o}).join('');
+  /* tranches et concentration, exemplaire par exemplaire */
+  const u=C.filter(c=>c.p!=null).flatMap(c=>Array(c.q).fill(c.p)).sort((a,b)=>b-a),B=[['< 5 €',0,5],['5–20 €',5,20],['20–50 €',20,50],['50–100 €',50,100],['100 € +',100,1/0]].map(([t,a,b])=>[t,u.filter(p=>p>=a&&p<b).length]),BM=Math.max(1,...B.map(b=>b[1]));
+  let acc=0;const cum=u.map(p=>acc+=p),half=cum.findIndex(x=>x>=tot/2)+1,X=i=>44+i/u.length*288,Y=v=>12+(1-v)*130,st=Math.max(1,Math.ceil(u.length/200)),pts=[[0,0],...cum.map((v,i)=>[i+1,v/tot]).filter((_,i)=>i%st===0||i===u.length-1||i===half-1)],ln='M'+pts.map(([i,v])=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L');
+  const tk=[...new Set([0,Math.round(u.length/2),u.length])],no=C.filter(c=>c.p==null).length;
+  $('vbody').innerHTML=`<div class="vb"><span class="soft">Valeur estimée</span><div class="vt">${eur(tot)}</div>
+<div class="v2"><div><span class="soft">Brutes</span><b>${eur(sum(raw,c=>c.p))}</b></div><div><span class="soft">Gradées</span><b>${eur(sum(gr,c=>c.p))}</b></div></div>
+${cu?`<div class="v3"><b class="${d<0?'dn':'up'}">${d>0?'+':''}${eur(d)}</b><span class="${d<0?'dn':'up'}">${d>0?'+':''}${pct(d/was*100)}</span><span class="soft sm">${pl(n(cmp),'carte')} suivie${n(cmp)>1?'s':''}</span></div>
+<div class="rg">${[[7,'7 j'],[30,'1 m'],[183,'6 m'],[9999,'Max']].map(([a,t])=>`<button data-vr="${a}" aria-pressed="${a===vrg}">${t}</button>`).join('')}</div>${cu.svg}<p class="soft sm">${cu.note}. Tes ajouts ne comptent pas comme une hausse.</p>`:'<p class="soft sm">L’évolution s’affichera après la prochaine actualisation des cotes.</p>'}
+${no?`<p class="soft sm">${pl(no,'carte')} sans cote, non comptée${no>1?'s':''}.</p>`:''}</div>
+${cmp.length?`<h2>Évolution des prix</h2><div class="vb"><span class="soft">${pl(n(cmp),'carte')} comparable${n(cmp)>1?'s':''} sur ${({7:'7 jours',30:'1 mois',183:'6 mois'})[vrg]||'toute la période'}</span>${[['En hausse','--d3'],['Stables, à 2 % près','--d5'],['En baisse','--d2']].map(([t,k],i)=>`<div class="hb"><span class="soft sm">${t}</span><div><i style="width:${mv[i]/M*84}%;background:var(${k})"></i><b>${mv[i]}</b></div></div>`).join('')}</div>`:''}
+${tot>0?`<h2>Valeur par extension</h2><div class="vb"><svg class="don" viewBox="0 0 220 220" role="img" aria-label="Répartition de la valeur par extension">${arcs}<text x="110" y="112" class="dn1">${nx}</text><text x="110" y="134" class="dn2">extension${nx>1?'s':''}</text></svg>${ex.map((e,i)=>`<${e.id?`button data-goset="${esc(e.id)}"`:'div'} class="lgd"><i style="background:${K[i]}"></i><span>${esc(e.n)}</span><span class="soft">${eur(e.v)}</span><b>${pct(e.v/tot*100)}</b></${e.id?'button':'div'}>`).join('')}</div>
+<h2>Répartition par prix</h2><div class="vb"><span class="soft">Nombre de cartes par tranche</span><div class="vbar">${B.map(([t,k])=>`<div><b>${k||''}</b><i style="height:${k/BM*140}px"></i><span class="soft">${t}</span></div>`).join('')}</div></div>
+<h2>Concentration de la valeur</h2><div class="vb"><span class="soft">${pl(half,'carte')} · ${Math.round(cum[half-1]/tot*100)} % de la valeur</span><svg class="pc" viewBox="0 0 340 164" role="img" aria-label="Part de la valeur selon le nombre de cartes">${[0,.5,1].map(v=>`<path d="M44 ${Y(v)}H332" stroke="#fff3"/><text x="38" y="${Y(v)+4}" text-anchor="end">${v*100} %</text>`).join('')}<path d="${ln}V${Y(0)}H44Z" fill="var(--act)" opacity=".16"/><path d="${ln}" fill="none" stroke="var(--act)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(half)}" cy="${Y(cum[half-1]/tot)}" r="5.500" fill="var(--act)" stroke="var(--box)" stroke-width="2"/>${tk.map((t,i)=>`<text x="${X(t)}" y="160" text-anchor="${i?(t===u.length?'end':'middle'):'start'}">${t}</text>`).join('')}</svg><p class="soft sm">Cartes classées de la plus chère à la moins chère.</p></div>`:''}`;
+  $('vbody').querySelectorAll('[data-vr]').forEach(b=>b.onclick=()=>{vrg=+b.dataset.vr;const y=scrollY;valeur();scrollTo(0,y)});
+}
 
 /* ---------- découvrir ---------- */
 let idx=null,setId=null;
