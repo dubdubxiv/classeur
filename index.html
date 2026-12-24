@@ -110,7 +110,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 7</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 8</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -164,6 +164,41 @@ dialog::backdrop{background:#000b}
 <dialog id="dlg" aria-label="Fiche"></dialog>
 
 <style>
+/* présentations : en-têtes collants, fiche, classeur, formulaire */
+:root{--cs:#2b1040}
+.nuit{--bg:#0d0c11;--box:#26252b;--box2:#34333b;--line:#46444f;--ink:#f6f5f8;--soft:#a3a0ad;--act:#5b9bff;--hot:#5b9bff;--on:#071326;--cs:#5b9bff;--up:#5fd08d;--down:#ff8b9a}
+.nuit body{background:var(--bg)}.nuit #sum{background:var(--box)!important;color:var(--ink)!important;box-shadow:none!important}.nuit #sum .soft{color:var(--soft)!important}.nuit nav{background:#26252bf5}.nuit .go{background:#3b78f0!important;color:#fff!important}.nuit dialog{background:var(--bg)!important}.nuit #one{background:var(--box)}
+.head{position:sticky;top:0;z-index:4;margin:calc(-14px - var(--t)) -16px 14px;padding:calc(12px + var(--t)) 16px 10px;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.head h1 .sm{display:block;font-weight:500;font-size:14px}
+summary{list-style:none;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800}summary::-webkit-details-marker{display:none}summary .soft{background:var(--box2);border-radius:14px;padding:2px 11px;font-size:15px}summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--soft);border-width:0 2.500px 2.500px 0;transform:rotate(45deg)}details[open]>summary::after{transform:rotate(225deg)}
+
+.st strong{font-size:17px;overflow-wrap:anywhere}.lk{text-decoration:none}.st{grid-template-columns:72px minmax(0,1fr) auto 18px!important;gap:14px!important;padding:16px 14px!important;border:1px solid var(--line)}.st .lg{height:72px}.st svg.i{width:20px;color:var(--soft)}
+.own{text-align:end;font-size:13px;color:var(--soft)}.own b{display:block;font-size:17px}.own.has b{color:var(--act)}
+.ph{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;padding:14px 16px 12px;text-align:center;font-size:19px;background:color-mix(in srgb,var(--ty,var(--bg)) 55%,var(--bg) 45%);background:color-mix(in srgb,var(--ty,var(--box2)) 62%,var(--bg))}.nuit .ph{background:var(--bg)}
+.ph .rnd{background:#0004}.ph .ok{background:var(--ink);color:var(--bg)}
+.big{margin:4px auto 0!important;width:min(70vw,300px)!important}
+.sh h3{margin:10px 0 -4px;font-size:16px;color:var(--soft);font-weight:650}
+.setp{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;background:#ffffff14;border:1px solid #fff2;border-radius:24px;padding:12px 16px;font-size:20px;text-align:center}.setp .lg{height:78px;background:none}.setp .lg img{max-height:74px}.setp .sm{display:block;font-weight:500;margin-top:3px}
+.grd{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ex{display:grid;grid-template-columns:1fr 48px;align-items:center;gap:8px;background:#ffffff14;border:1px solid #fff2;border-radius:24px;padding:14px 12px 14px 18px}.ex strong,.ex>div>.soft{display:block}.ex strong{font-size:18px}.ex .rnd{background:none}.edx{grid-column:1/-1;display:grid;gap:10px;padding-right:6px}
+.pbox{background:#ffffff14;border:1px solid #fff2;border-radius:24px;padding:18px;display:grid;gap:12px}.ptop{display:flex;align-items:center;gap:12px}.ptop .rnd{margin-left:auto;background:none}.ptop b.up{color:#6fe0a3}.ptop b.dn{color:#ff9aa6}
+.rg{display:flex;gap:8px;justify-content:flex-end}.rg button{background:#fff2;border-radius:22px;padding:0 15px;font-weight:650}.rg [aria-pressed=true]{background:var(--act);color:var(--on)}
+.pc{width:100%;display:block}.pc text{fill:var(--soft);font-size:13px}
+.lk{display:grid;place-items:center;min-height:50px;background:#ffffff14;border:1px solid #fff2;border-radius:18px}
+.ft{position:sticky;bottom:0;z-index:5;padding:12px 16px calc(14px + var(--b));background:linear-gradient(transparent,var(--bg) 22%)}.fr{display:grid;grid-template-columns:1fr 76px;gap:10px}.fr .btn{min-height:58px;border-radius:29px;font-size:18px;padding:0 10px;display:grid;place-items:center}
+.bks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;background:var(--box);border:1px solid var(--line);border-radius:22px;padding:12px;max-height:40vh;overflow:auto}.bks button{background:var(--cv,var(--box2));color:#fff;border-radius:22px;padding:0 16px;font-weight:650}.bks [aria-pressed=true]::before{content:"✓ "}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 18px}@media(min-width:600px){.shelf{grid-template-columns:repeat(4,minmax(0,1fr))}}.shelf button{text-align:start}.shelf strong{display:block;margin-top:10px;font-size:17px;line-height:1.2}
+.cov{display:grid;place-items:center;aspect-ratio:3/4;border-radius:10px 22px 22px 10px;background:linear-gradient(90deg,#0005,#0000 13%),repeating-linear-gradient(135deg,#ffffff0a 0 2px,#0000 2px 5px),linear-gradient(150deg,#ffffff40,#0000 45%,#0005),var(--cv);box-shadow:0 12px 26px #0007,inset 0 0 0 1px #fff2}
+.em{width:52%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cov .em{color:#0009;filter:drop-shadow(0 1.500px 0 #ffffff70)}.cov .im{width:62%;box-shadow:0 4px 14px #0008}
+#pv{display:grid;justify-items:center;gap:8px}#pv .cov{width:min(46vw,190px)}
+#bf{display:grid;gap:16px}#bf label{display:grid;gap:8px;font-weight:650;color:var(--soft);font-size:16px}#bf label input{color:var(--ink);font-weight:500}#bf h3{margin:4px 0 -6px}
+.ems,.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.ems button{background:var(--box);border:2px solid var(--line);border-radius:18px;padding:12px 4px 10px;display:grid;justify-items:center;gap:6px;font-weight:650;font-size:15px}.ems .em{width:46px}
+.cols button{background:var(--box);border:2px solid var(--line);border-radius:16px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:650}.cols i{width:18px;height:18px;border-radius:50%;background:var(--cv);box-shadow:inset 0 0 0 1px #fff5}
+.ems [aria-pressed=true],.cols [aria-pressed=true],.two .btn[aria-pressed=true]{background:var(--act);color:var(--on);border-color:var(--act)}
+.pg{position:relative;padding:12px 12px 12px 40px!important;border-radius:14px 22px 22px 14px!important;background:linear-gradient(90deg,#0005,#0000 12%),linear-gradient(160deg,#fff2,#0004),var(--cv)!important;box-shadow:inset 0 0 0 1px #fff3}.pg.f4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rings{position:absolute;left:9px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-evenly}.rings i{width:22px;height:11px;border-radius:6px;border:3px solid #d9d9e0;background:#0008;box-shadow:0 1px 2px #0008}
+.pk{aspect-ratio:63/88;min-height:0;width:100%;border-radius:4.500%/3.300%;background:linear-gradient(150deg,#fff4,#ffffff12 45%,#fff2);box-shadow:inset 0 0 0 1px #fff3,inset 0 5px 8px -4px #fff6}.pg .c{min-height:0}
+.sel .im{outline:4px solid var(--act);outline-offset:2px}
 /* couleur et mouvement */
 .setb{grid-column:1/-1;display:grid;grid-template-columns:86px 1fr auto;gap:14px;align-items:center;width:100%;text-align:start;background:#fff1;border-radius:20px;padding:10px 14px 10px 10px}
 .setb strong{font-size:17px;line-height:1.2;display:block}.setb span.soft{display:block}.setb .bar2{height:8px;margin-top:7px;display:block}.setb .lg{height:62px}
@@ -213,6 +248,10 @@ nav [data-go=add]:not([aria-current]) svg{background:var(--hot);color:#fff;borde
 <symbol id="r" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></symbol>
 <symbol id="d" viewBox="0 0 24 24"><path d="M12 3v11M8 7l4-4 4 4M5 12v8h14v-8"/></symbol>
 <symbol id="b" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+<symbol id="n" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="o" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/></symbol>
+<symbol id="c" viewBox="0 0 24 24"><path d="m5 13 4.500 4.500L19 7"/></symbol>
+<symbol id="m" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></symbol>
 <symbol id="p" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 <symbol id="g" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.500"/><path d="m4 18 5-5 4 4 3-3 4 4"/></symbol>
@@ -236,7 +275,7 @@ function get(p){
   if(!mem.has(p)){const r=fetch(API+p).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});mem.set(p,r);r.catch(()=>mem.delete(p))}
   return mem.get(p);
 }
-const CV=['#e0483e','#1c8f86','#d9762b','#3a6fd0','#b63d86','#4d8b3a'];
+const CV=['#d8443b','#1c8f86','#d9762b','#3a6fd0','#b63d86','#4d8b3a','#34343f','#7a4fc4'],CN=['Rubis','Lagon','Mandarine','Océan','Framboise','Forêt','Nuit','Prune'];
 /* visuel officiel : français, puis anglais, puis nom seul */
 const im=(c,q='low',extra='')=>`<div class="im">${esc(c.name)}${/^https:\/\//.test(c.image||'')?`<img alt="" loading="lazy" src="${esc(c.image)}/${q}.webp">`:''}${extra}</div>`;
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG')return;const a=(i.dataset.alt||'').split('|').filter(Boolean);
@@ -250,7 +289,7 @@ async function fill(cs,id){if(cs.every(c=>c.image))return cs;const d=await en('s
 const tried=new Set;
 async function card(id){const c=await get('cards/'+encodeURIComponent(id));if(c.image)return c;const f=await en('cards/'+encodeURIComponent(id)).catch(()=>null);return f?.image?{...c,image:f.image}:c}
 async function heal(){let n=0;for(const id of new Set(S.cards.filter(c=>!c.image&&!tried.has(c.sid)).map(c=>c.sid))){tried.add(id);for(const c of await fill(S.cards.filter(c=>c.sid===id&&!c.image),id))if(c.image){for(const o of S.cards)if(o.id===c.id)o.image=c.image;n++}}if(n){save();if(tab==='col')col()}}
-const tile=(c,o={})=>`<button class="c ${o.cls||''}" data-card="${esc(c.id)}"${o.k?` data-k="${esc(o.k)}"`:''}>${im(c,'low',o.q>1?`<b>×${o.q}</b>`:'')}<div class="l"><span>${esc(c.name)}</span><span class="soft">${esc(c.localId)}</span></div>${o.price!==undefined?`<div class="p">${eur(o.price)}</div>`:''}</button>`;
+const tile=(c,o={})=>`<button class="c ${o.cls||''}" data-card="${esc(c.id)}"${o.k?` data-k="${esc(o.k)}"`:''}>${im(c,'low',o.q>1||o.g?`<b>${o.g?esc(o.g.s+' '+o.g.n):''}${o.g&&o.q>1?' ':''}${o.q>1?'×'+o.q:''}</b>`:'')}<div class="l"><span>${esc(c.name)}</span><span class="soft">${esc(c.localId)}</span></div>${o.price!==undefined?`<div class="p">${eur(o.price)}</div>`:''}</button>`;
 
 /* ---------- données ---------- */
 const KEY='classeur1';let S={cards:[],hist:[],books:[],maj:''};
@@ -267,17 +306,23 @@ function quote(c,v){
   const base=c.pricing?.cardmarket,m=det?.pricing.cardmarket||base;if(!m)return{};
   const all=versions(c),h=(v==='reverse'||(v==='holo'&&all.includes('normal')))&&(m['trend-holo']>0||m['avg-holo']>0)?'-holo':'';
   const g=k=>m[k+h]>0?m[k+h]:null;
-  return{p:g('trend')??g('avg'),low:g('low'),a7:g('avg7'),a30:g('avg30'),d:m.updated};
+  return{p:g('trend')??g('avg'),low:g('low'),a1:g('avg1'),a7:g('avg7'),a30:g('avg30'),d:m.updated};
 }
-function add(c,v,q=1,etat='Near Mint'){
-  const k=c.id+'|'+v,o=S.cards.find(x=>x.k===k),z=quote(c,v);
-  if(o){o.q+=q;o.p=z.p??o.p}else S.cards.push({k,id:c.id,name:c.name,localId:c.localId,image:c.image,set:c.set?.name||'',sid:c.set?.id||'',v,etat,q,p:z.p??null,a30:z.a30??null,t:Date.now()});
-  touch();snap();save();col();
+/* un relevé par jour et par carte ; les paliers plats sont fusionnés */
+const dn=()=>{const d=new Date;return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
+function rec(o){if(o.p==null||o.g)return;const h=o.h||=[],d=dn(),a=h.at(-1),b=h.at(-2);
+  if(a?.[0]===d)a[1]=o.p;else if(a&&b&&a[1]===o.p&&b[1]===o.p)a[0]=d;else h.push([d,o.p]);if(h.length>100)o.h=h.filter((_,i)=>i>=50||i%2)}
+/* g : carte gradée {s:société, n:note, p:prix saisi} ; Cardmarket ne cote que les cartes non gradées */
+function add(c,v,q=1,etat='Near Mint',g=null){
+  const k=c.id+'|'+v+(g?'|'+g.s+g.n:''),z=quote(c,v);let o=S.cards.find(x=>x.k===k);
+  if(o){o.q+=q;if(g){if(g.p!=null)o.p=g.p}else o.p=z.p??o.p}
+  else S.cards.push(o={k,id:c.id,name:c.name,localId:c.localId,image:c.image,set:c.set?.name||'',sid:c.set?.id||'',v,etat,q,p:g?g.p:z.p??null,a30:g?null:z.a30??null,t:Date.now(),...(g?{g:{s:g.s,n:g.n}}:{})});
+  rec(o);touch();snap();save();col();return o;
 }
 async function refresh(force){
   if(!S.cards.length||(!force&&S.maj===today()))return;
   const ids=[...new Set(S.cards.map(c=>c.id))];let ok=0;$('maj').disabled=true;
-  const work=async()=>{for(let id;id=ids.pop();){mem.delete('cards/'+id);try{const c=await get('cards/'+id);ok++;for(const o of S.cards)if(o.id===id){const z=quote(c,o.v);if(z.p!=null){o.p=z.p;o.a30=z.a30??null}if(c.image)o.image=c.image}}catch{}}};
+  const work=async()=>{for(let id;id=ids.pop();){mem.delete('cards/'+id);try{const c=await get('cards/'+id);ok++;for(const o of S.cards)if(o.id===id){const z=quote(c,o.v);if(z.p!=null&&!o.g){o.p=z.p;o.a30=z.a30??null;rec(o)}if(c.image)o.image=c.image}}catch{}}};
   await Promise.all([1,2,3,4].map(work));$('maj').disabled=false;
   if(ok){S.maj=today();snap();save();col()}
   if(force)toast(ok?'Cotes actualisées':'Pas de connexion à TCGdex');
@@ -298,7 +343,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 /* ---------- couleurs et fête ---------- */
 const TY={feu:'#b8322a',eau:'#1f6fb5',plante:'#2f8544',electrique:'#a87a00',psy:'#94399b',combat:'#a34d1f',obscurite:'#2f4a5c',metal:'#5b6f80',dragon:'#8a6a1c',fee:'#c2447f',incolore:'#77657f'};
 const tint=c=>TY[norm(c.types?.[0])]||'#4b2d67';
-const cover=b=>CV[Number.isInteger(b.c)?b.c%6:[...b.id].reduce((t,x)=>t+x.charCodeAt(0),0)%6];
+const cover=b=>CV[Number.isInteger(b.c)?b.c%8:[...b.id].reduce((t,x)=>t+x.charCodeAt(0),0)%6];
 function party(c,p){
   $('party')?.remove();const d=document.createElement('div');d.id='party';d.setAttribute('role','status');
   d.innerHTML=`<div>${im(c)}<span class="p">${p==null?'Ajoutée':'+ '+eur(p)}</span></div>`+Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg;--k:${['#ffcf3f','#ff5d5d','#3fdcc6'][i%3]};animation-delay:${i%4*40}ms"></i>`).join('');
@@ -320,7 +365,7 @@ function col(){
   $('fset').innerHTML='<option value="">Toutes extensions</option>'+sets.map(s=>`<option>${esc(s)}</option>`).join('');if(sets.includes(was))$('fset').value=was;
   const q=norm($('q').value),f=$('fset').value,by={new:(a,b)=>b.t-a.t,val:(a,b)=>(b.p||0)-(a.p||0),name:(a,b)=>a.name.localeCompare(b.name,'fr'),num:(a,b)=>a.set.localeCompare(b.set,'fr')||num(a.localId)-num(b.localId)};
   const l=S.cards.filter(c=>(!f||c.set===f)&&(!q||norm(c.name+' '+c.localId+' '+c.set).includes(q))).sort(by[$('sort').value]);
-  const T=c=>tile(c,{k:c.k,q:c.q,price:c.p}),grp=$('sort').value==='num',sx=new Map((idx||[]).flatMap(e=>e.sets).map(x=>[x.id,x]));
+  const T=c=>tile(c,{k:c.k,q:c.q,g:c.g,price:c.p}),grp=$('sort').value==='num',sx=new Map((idx||[]).flatMap(e=>e.sets).map(x=>[x.id,x]));
   $('cgrid').innerHTML=grp?l.map((c,i)=>(i&&l[i-1].sid===c.sid&&l[i-1].set===c.set?'':setBar(sx.get(c.sid)||{id:c.sid,name:c.set}))+T(c)).join(''):l.map(T).join('');
   if(grp&&!idx)index().then(()=>{if(tab==='col'&&$('sort').value==='num')col()}).catch(()=>{});heal();
   /* éventail des 3 plus belles cartes, palier suivant, rappel */
@@ -344,65 +389,119 @@ function chart(){
   const s=$('chart'),w=s.clientWidth||360,h=110,H=S.hist.length>1?S.hist:[{v:total()},{v:total()}];
   const vs=H.map(x=>x.v),a=Math.min(...vs),z=Math.max(...vs),y=v=>z===a?52:16+(z-v)/(z-a)*64,x=i=>i/(H.length-1)*w;
   let d=`M0 ${y(vs[0])}`;for(let i=1;i<vs.length;i++){const m=(x(i-1)+x(i))/2;d+=` C${m} ${y(vs[i-1])} ${m} ${y(vs[i])} ${x(i)} ${y(vs[i])}`}
-  s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=`<path d="${d} V${h} H0Z" fill="#2b104026"/><path d="${d}" fill="none" stroke="#2b1040" stroke-width="3"/>`;
+  s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=`<path d="${d} V${h} H0Z" fill="var(--cs)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--cs)" stroke-width="3"/>`;
 }
 for(const i of['q','fset','sort'])$(i).addEventListener('input',col);
 const ro=new ResizeObserver(chart);ro.observe($('sum'));
 $('maj').onclick=()=>refresh(true);
 
 /* ---------- fiche carte ---------- */
+const pane2=(title,left,right,body,foot='')=>{dlg.innerHTML=`<div class="ph">${left||'<span></span>'}<strong>${title}</strong>${right||'<button class="rnd" data-x aria-label="Fermer"><svg class="i"><use href="#x"/></svg></button>'}</div><div class="sh">${body}</div>${foot?`<div class="ft">${foot}</div>`:''}`;if(!dlg.open)dlg.showModal()};
 const dlg=$('dlg'),show=h=>{dlg.innerHTML=`<div class="sh"><button class="rnd x" data-x aria-label="Fermer"><svg class="i"><use href="#x"/></svg></button>${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
 let asked='';
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]'))dlg.close()});
 dlg.addEventListener('close',()=>{dlg.style.removeProperty('--ty');asked='';if(!$('scan').hidden)resume()});
+/* courbe : relevés de l'app, sinon moyennes Cardmarket */
+function pcurve(z,h,rg){
+  const d=dn(),own=h.filter(e=>e[0]>=d-rg);let P,lab,note;
+  if(own.length>1&&own.at(-1)[0]-own[0][0]>1){const a=own[0][0],b=own.at(-1)[0];P=own.map(e=>[(e[0]-a)/(b-a),e[1]]);const f=n=>new Date(n*864e5).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'UTC'});lab=[[0,f(a)],[1,f(b)]];note='Relevés de ton app'}
+  else{const m=[['30 j',z.a30,30],['7 j',z.a7,7],['1 j',z.a1,1],['Auj.',z.p,0]].filter(e=>e[1]!=null&&e[2]<=Math.max(7,rg));if(m.length<2)return null;P=m.map((e,i)=>[i/(m.length-1),e[1]]);lab=m.map((e,i)=>[i/(m.length-1),e[0]]);note='Moyennes Cardmarket, en attendant tes relevés'}
+  const vs=P.map(e=>e[1]),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.2||hi*.1||.1,A=Math.max(0,lo-pad),B=hi+pad,W=276,X=x=>4+x*W,Y=v=>12+(B-v)/(B-A)*120,D=B<1?2:B<20?1:0;
+  let p=`M${X(P[0][0])} ${Y(P[0][1])}`;for(let i=1;i<P.length;i++){const m=(X(P[i-1][0])+X(P[i][0]))/2;p+=` C${m} ${Y(P[i-1][1])} ${m} ${Y(P[i][1])} ${X(P[i][0])} ${Y(P[i][1])}`}
+  const gr=[.15,.5,.85].map(t=>{const v=A+(B-A)*t;return`<path d="M4 ${Y(v)}H${4+W}" stroke="#fff3" stroke-dasharray="3 4"/><text x="${W+12}" y="${Y(v)+4}">${v.toFixed(D).replace('.',',')} €</text>`}).join('');
+  return{pct:P[0][1]?(P.at(-1)[1]/P[0][1]-1)*100:0,note,svg:`<svg class="pc" viewBox="0 0 340 164" role="img" aria-label="Évolution de la cote">${gr}<path d="${p} V136 H4Z" fill="var(--act)" opacity=".16"/><path d="${p}" fill="none" stroke="var(--act)" stroke-width="3" stroke-linecap="round"/>${lab.map(([x,t],i)=>`<text x="${X(x)}" y="158" text-anchor="${i?(i===lab.length-1?'end':'middle'):'start'}">${t}</text>`).join('')}</svg>`};
+}
 async function sheet(id,k){
-  asked=id;pause();show('<p class="soft">Chargement de la carte…</p>');let c;
+  asked=id;pause();pane2('Carte','','','<p class="soft">Chargement…</p>');dlg.scrollTop=0;let c;
   const own=S.cards.find(x=>x.k===k);
-  try{c=await card(id)}catch{if(asked!==id)return;if(!own)return show('<p>Carte introuvable ou pas de connexion.</p>');c={...own,set:{name:own.set,id:own.sid},variants:{[own.v]:true}}}
+  try{c=await card(id)}catch{if(asked!==id)return;if(!own)return pane2('Carte','','','<p>Carte introuvable ou pas de connexion.</p>');c={...own,set:{name:own.set,id:own.sid},variants:{[own.v]:true}}}
   if(asked!==id)return;
-  let v=own?.v||versions(c)[0],q=1,sd=null,sx=null;const sid=c.set?.id||own?.sid||'';
-  Promise.all([sid?get('sets/'+encodeURIComponent(sid)):null,index().catch(()=>null)]).then(([d,ix])=>{sd=d;sx=ix?.flatMap(e=>e.sets).find(x=>x.id===sid);if(asked===id){const t=dlg.scrollTop;paint();dlg.scrollTop=t}}).catch(()=>{});
-  const paint=()=>{
-    const o=S.cards.find(x=>x.k===c.id+'|'+v),z=quote(c,v),p=z.p??o?.p??null,vs=versions(c);if(o&&!vs.includes(v))vs.push(v);
+  const sid=c.set?.id||own?.sid||'';let v=own?.v||versions(c)[0],etat='Near Mint',gr=false,gs='PSA',gn='10',gp='',ed=null,bk=false,rg=7,eng=false,sd=null,sx=null;
+  Promise.all([sid?get('sets/'+encodeURIComponent(sid)):null,index().catch(()=>null)]).then(([d,ix])=>{sd=d;sx=ix?.flatMap(e=>e.sets).find(x=>x.id===sid);if(asked===id)paint()}).catch(()=>{});
+  const commit=()=>{touch();snap();save();after()};
+  function paint(){
+    const y=dlg.scrollTop,mine=S.cards.filter(x=>x.id===c.id),raw=mine.find(x=>x.v===v&&!x.g),z=quote(c,v),p=z.p??raw?.p??null,vs=[...new Set([...versions(c),...mine.map(x=>x.v)])],cu=p==null?null:pcurve(z,raw?.h||[],rg);
+    const wh=sd?.releaseDate?new Date(sd.releaseDate+'T12:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'',off=c.set?.cardCount?.official;
+    const cap=[['Numéro',c.localId+(off?' / '+off:'')],['Illustrateur',c.illustrator],['PV',c.hp],['Rareté',c.rarity],['Type',c.types?.join(', ')||c.trainerType||c.energyType||c.category],['Évolution',c.stage],['Évolue de',c.evolveFrom],['Bloc',sd?.serie?.name],['Sortie',wh]].filter(x=>x[1]!=null&&x[1]!=='');
+    const sel=(i,l,a,x)=>`<select id="${i}" aria-label="${l}">${a.map(e=>`<option${e===x?' selected':''}>${e}</option>`).join('')}</select>`,ET=['Mint','Near Mint','Excellent','Good','Played','Poor'];
     dlg.style.setProperty('--ty',tint(c));
-    const wh=sd?.releaseDate?new Date(sd.releaseDate+'T12:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'';
-    const cap=[['Numéro',c.localId+(c.set?.cardCount?.official?' / '+c.set.cardCount.official:'')],['Rareté',c.rarity],['Type',c.types?.join(', ')||c.trainerType||c.energyType||c.category],['PV',c.hp],['Évolution',c.stage],['Évolue de',c.evolveFrom],['Bloc',sd?.serie?.name],['Sortie',wh],['Illustration',c.illustrator]].filter(x=>x[1]!=null&&x[1]!=='');
-    show(`<div class="big">${im(c,'high')}</div>
-<div><h2>${esc(c.name)}</h2><p class="soft">${esc(c.set?.name)} · ${esc(c.localId)}${c.set?.cardCount?.official?'/'+esc(c.set.cardCount.official):''}${c.rarity?' · '+esc(c.rarity):''}</p></div>
-<div><div class="pr p">${p==null?'Sans cote':eur(p)}</div><p class="soft sm">${p==null?'Cardmarket ne donne pas de prix pour cette version.':'Tendance Cardmarket, toutes langues et tous états'+(z.d?', le '+new Date(z.d).toLocaleDateString('fr-FR'):'')}</p></div>
-${p==null?'':`<div class="stat"><div><b>${eur(z.low)}</b>Prix bas</div><div><b>${eur(z.a7)}</b>Moyenne 7 j</div><div><b>${eur(z.a30)}</b>Moyenne 30 j</div></div>`}
-${sid?setBar(sx||{id:sid,name:c.set?.name||own?.set,n:sd?.cards?.length},[sd?.serie?.name,wh].filter(Boolean).map(esc).join(' · ')):''}
-<div class="chips">${vs.map(x=>`<button data-v="${x}" aria-pressed="${x===v}">${V[x]||x}</button>`).join('')}</div>
-<div class="two"><div class="step"><button data-q="-1" aria-label="Moins">−</button><span>${o?o.q:q}</span><button data-q="1" aria-label="Plus">+</button></div>
-<select id="etat" aria-label="État">${['Mint','Near Mint','Excellent','Good','Played','Poor'].map(e=>`<option${e===(o?.etat||'Near Mint')?' selected':''}>${e}</option>`).join('')}</select></div>
-${o?`<select id="book" aria-label="Ranger dans un livre"><option value="">Ranger dans un livre…</option>${S.books.map(b=>`<option value="${esc(b.id)}">${b.k.includes(o.k)?'Retirer de ':''}${esc(b.n)}</option>`).join('')}</select><button class="btn" data-del>Retirer de ma collection</button>`:`<button class="btn go" data-add>Ajouter à ma collection</button>`}
-<dl>${cap.map(([k,x])=>`<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>
-<a target="_blank" rel="noopener" href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(c.name.replace(/[-‑]ex$/i,' ex'))}">Voir les offres sur Cardmarket</a>`);
-    dlg.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{v=b.dataset.v;paint()});
-    dlg.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const d=+b.dataset.q;if(o){o.q=Math.max(1,o.q+d);touch();snap();save();col()}else q=Math.max(1,q+d);const t=dlg.scrollTop;paint();dlg.scrollTop=t});
-    $('etat').onchange=e=>{if(o){o.etat=e.target.value;save()}};
-    const A=dlg.querySelector('[data-add]');if(A)A.onclick=()=>{add(c,v,q,$('etat').value);bump(q);dlg.close();after();party(c,quote(c,v).p)};
-    const D=dlg.querySelector('[data-del]');if(D)D.onclick=()=>{if(D.dataset.ok){S.cards=S.cards.filter(x=>x!==o);S.books.forEach(b=>b.k=b.k.filter(x=>x!==o.k));touch();snap();save();dlg.close();after()}else{D.dataset.ok=1;D.textContent='Appuie encore pour confirmer'}};
-    if(o)$('book').onchange=e=>{const b=S.books.find(x=>x.id===e.target.value);if(!b)return;const i=b.k.indexOf(o.k);i<0?b.k.push(o.k):b.k.splice(i,1);touch();save();toast(i<0?'Rangée dans '+b.n:'Retirée de '+b.n);paint();if(tab==='liv')livres()};
-  };
+    pane2(esc(c.name),`<button class="rnd" id="flag" aria-label="Changer la langue du visuel">${eng?'<b>EN</b>':'<svg viewBox="0 0 30 21" width="30" style="border-radius:4px"><path fill="#2039a0" d="M0 0h10v21H0z"/><path fill="#fff" d="M10 0h10v21H10z"/><path fill="#e8434b" d="M20 0h10v21H20z"/></svg>'}</button>`,'',
+`<div class="big">${im(eng?{...c,image:c.image?.replace('/fr/','/en/')}:c,'high')}</div>
+${sid?`<button class="setp" data-goset="${esc(sid)}">${logo(sx||{id:sid,name:c.set?.name||own?.set})}<strong>${esc(sx?.name||c.set?.name||own?.set)}<span class="soft sm">${owned(sid)} / ${off||sd?.cards?.length||'–'} possédées</span></strong></button>`:''}
+<h3>Variantes et gradation</h3>
+<div class="chips">${vs.map(x=>`<button data-v="${x}" aria-pressed="${x===v}">${V[x]||x}</button>`).join('')}<button id="gr" aria-pressed="${gr}" style="margin-left:auto">Gradée</button></div>
+${gr?`<div class="grd">${sel('gs','Société',['PSA','BGS','CGC','PCA','CCC'],gs)}${sel('gn','Note',['10','9.5','9','8.5','8','7','6','5','4','3','2','1'],gn)}<input id="gp" inputmode="decimal" placeholder="Prix €" aria-label="Prix estimé" value="${esc(gp)}"></div><p class="soft sm">Cardmarket ne cote pas les cartes gradées : saisis ta propre estimation.</p>`:''}
+<h3>Mes exemplaires</h3>
+${mine.length?mine.map(o=>`<div class="ex"><div><strong>${o.g?esc(o.g.s+' '+o.g.n):'Non gradée'}</strong><span class="soft">${V[o.v]||o.v}${o.g?'':' · '+esc(o.etat)} · Quantité : ${o.q}${o.g&&o.p!=null?' · '+eur(o.p):''}</span></div><button class="rnd" data-ed="${esc(o.k)}" aria-label="Modifier cet exemplaire" aria-expanded="${ed===o.k}"><svg class="i"><use href="#o"/></svg></button>
+${ed===o.k?`<div class="edx"><div class="two"><div class="step"><button data-q="-1" aria-label="Moins">−</button><span>${o.q}</span><button data-q="1" aria-label="Plus">+</button></div>${o.g?`<input id="ep" inputmode="decimal" placeholder="Prix €" aria-label="Prix estimé" value="${o.p==null?'':String(o.p).replace('.',',')}">`:sel('etat','État',ET,o.etat)}</div><button class="btn" data-del>Retirer de ma collection</button></div>`:''}</div>`).join(''):'<p class="soft">Tu n’as pas encore cette carte.</p>'}
+<div class="pbox"><div class="ptop"><span class="pr p">${p==null?'Sans cote':eur(p)}</span>${cu?`<b class="${cu.pct<0?'dn':'up'}">${cu.pct>0?'+':''}${cu.pct.toFixed(1).replace('.',',')} %</b>`:''}<button class="rnd" id="pre" aria-label="Actualiser la cote"><svg class="i"><use href="#r"/></svg></button></div>
+${cu?`<div class="rg">${[[7,'7 j'],[30,'1 m'],[183,'6 m'],[9999,'Max']].map(([d,t])=>`<button data-rg="${d}" aria-pressed="${d===rg}">${t}</button>`).join('')}</div>${cu.svg}<p class="soft sm">${cu.note}</p>`:'<p class="soft sm">Cardmarket ne donne pas de prix pour cette version.</p>'}
+${p==null?'':`<div class="stat"><div><b>${eur(z.low)}</b>Prix bas</div><div><b>${eur(z.a7)}</b>Moy. 7 j</div><div><b>${eur(z.a30)}</b>Moy. 30 j</div></div>`}
+<p class="soft sm">Tendance Cardmarket${z.d?' · '+new Date(z.d).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):''} · toutes langues et tous états</p></div>
+<a class="lk" target="_blank" rel="noopener" href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(c.name.replace(/[-‑]ex$/i,' ex'))}">Voir les offres sur Cardmarket</a>
+<a class="lk" target="_blank" rel="noopener" href="https://www.ebay.fr/sch/i.html?_nkw=${encodeURIComponent('Pokémon '+c.name.replace(/‑/g,'-')+' '+c.localId+(off?'/'+off:''))}">Voir les annonces sur eBay</a>
+<h3>Détails</h3><dl>${cap.map(([k,x])=>`<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>`,
+`${bk?`<div class="bks">${S.books.map(b=>`<button data-bk="${esc(b.id)}" style="--cv:${cover(b)}" aria-pressed="${mine.some(o=>b.k.includes(o.k))}">${esc(b.n)}</button>`).join('')}<button data-nb>+ Nouveau livre</button></div>`:''}<div class="fr"><button class="btn go" data-add>${mine.length?'Ajouter un exemplaire':'Ajouter à ma collection'}</button><button class="btn" id="bkb" aria-label="Ranger dans un livre" aria-expanded="${bk}"><svg class="i"><use href="#m"/></svg></button></div>`);
+    dlg.scrollTop=y;
+    const on=(q,f)=>dlg.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b)),E=()=>S.cards.find(x=>x.k===ed);
+    on('[data-v]',b=>{v=b.dataset.v;paint()});on('#gr',()=>{gr=!gr;paint()});on('#flag',()=>{eng=!eng;paint()});on('[data-rg]',b=>{rg=+b.dataset.rg;paint()});
+    for(const i of['gs','gn','gp'])if($(i))$(i).oninput=e=>{const x=e.target.value;i==='gs'?gs=x:i==='gn'?gn=x:gp=x};
+    on('[data-ed]',b=>{ed=ed===b.dataset.ed?null:b.dataset.ed;paint()});
+    on('[data-q]',b=>{const o=E();o.q=Math.max(1,o.q+ +b.dataset.q);commit();paint()});
+    if($('etat'))$('etat').onchange=e=>{E().etat=e.target.value;commit();paint()};
+    if($('ep'))$('ep').onchange=e=>{const n=parseFloat(e.target.value.replace(/\s/g,'').replace(',','.'));E().p=n>=0?n:null;commit();paint()};
+    on('[data-del]',b=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Appuie encore pour confirmer';return}const o=E();S.cards=S.cards.filter(x=>x!==o);S.books.forEach(b=>b.k=b.k.filter(x=>x!==o.k));ed=null;commit();paint()});
+    on('#pre',async b=>{b.disabled=true;mem.delete('cards/'+encodeURIComponent(id));try{const n=await card(id);if(asked!==id)return;c=n;for(const o of S.cards)if(o.id===id&&!o.g){const z=quote(c,o.v);if(z.p!=null){o.p=z.p;o.a30=z.a30??null;rec(o)}}snap();save();after();paint();toast('Cote actualisée')}catch{b.disabled=false;toast('Pas de connexion')}});
+    on('[data-add]',()=>{const n=parseFloat(gp.replace(/\s/g,'').replace(',','.')),g=gr?{s:gs,n:gn,p:n>=0?n:null}:null;add(c,v,1,etat,g);bump(1);after();paint();party(c,g?g.p:quote(c,v).p)});
+    on('#bkb',()=>{if(!mine.length)return toast('Ajoute d’abord la carte à ta collection');bk=!bk;paint()});
+    on('[data-nb]',()=>bookForm(null,(raw||mine[0]).k));
+    on('[data-bk]',b=>{const B=S.books.find(x=>x.id===b.dataset.bk),in_=mine.filter(o=>B.k.includes(o.k));if(in_.length)B.k=B.k.filter(k=>!in_.some(o=>o.k===k));else B.k.push((raw||mine[0]).k);commit();toast(in_.length?'Retirée de '+B.n:'Rangée dans '+B.n);paint()});
+  }
   paint();
 }
 function after(){tab==='col'?col():tab==='liv'?livres():tab==='dec'&&setId&&openSet(setId)}
 
 /* ---------- livres ---------- */
-let bid=null;
+/* emblèmes originaux, tracés sur 48 × 48 */
+const EM={flamme:'M24 5c3 8 12 12 12 23a12 12 0 0 1-24 0c0-6 4-8 5-13 3 2 4 4 4 7 3-4 4-10 3-17zM24 40c-4 0-6-3-6-6 0-4 4-5 5-9 4 3 7 6 7 9 0 4-2 6-6 6z',eclair:'M28 4 11 27h11l-3 17 18-25H26z',goutte:'M24 5c7 10 13 16 13 24a13 13 0 0 1-26 0C11 21 17 15 24 5zM17 30c0 4 3 7 7 7',feuille:'M8 40C6 20 18 8 41 7c1 23-10 34-30 31M8 40c6-11 13-17 23-22M19 27l-1-9M26 22l9 1',etoile:'m24 5 6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 20l14-2z',lune:'M33 35A17 17 0 1 1 25 6a14 14 0 0 0 8 29zM36 9l1.500 4 4 1.500-4 1.500-1.500 4-1.500-4-4-1.500 4-1.500z',couronne:'M7 36 5 14l11 9 8-14 8 14 11-9-2 22zM8 42h32',griffe:'M12 7c3 10 3 21-3 33M24 5c3 12 3 24-3 38M36 7c3 10 3 21-3 33'},EN2={flamme:'Flamme',eclair:'Éclair',goutte:'Goutte',feuille:'Feuille',etoile:'Étoile',lune:'Lune',couronne:'Couronne',griffe:'Griffes'};
+const emb=e=>`<svg class="em" viewBox="0 0 48 48"><path d="${EM[e]||EM.etoile}"/></svg>`,cardOf=k=>S.cards.find(c=>c.k===k);
+const cov=b=>{const f=b.e==='carte'&&b.k.map(cardOf).find(Boolean);return`<span class="cov" style="--cv:${cover(b)}">${f?im(f):emb(b.e||'etoile')}</span>`};
+let bid=null,bpg=0;
 function livres(){
-  const b=S.books.find(x=>x.id===bid);$('lback').hidden=!b;$('ladd').hidden=!!b;$('ltitle').textContent=b?b.n:'Mes livres';
-  const of=k=>S.cards.find(c=>c.k===k);
-  if(!b){$('lbody').innerHTML=S.books.length?S.books.map(b=>{const cs=b.k.map(of).filter(Boolean);return`<button class="box bk" style="--cv:${cover(b)}" data-b="${esc(b.id)}">${im(cs[0]||{name:''})}<span><strong>${esc(b.n)}</strong><span class="soft">${cs.length} carte${cs.length>1?'s':''}</span></span><span class="p">${eur(cs.reduce((t,c)=>t+(c.p||0)*c.q,0))}</span></button>`}).join(''):'<div class="none"><p class="soft">Un livre regroupe des cartes de ta collection, en pages de 9 pochettes. Touche + pour créer le premier.</p></div>';
-    $('lbody').querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{bid=x.dataset.b;livres()});return}
-  const cs=b.k.map(of).filter(Boolean),pg=[];for(let i=0;i<Math.max(1,cs.length);i+=9)pg.push(cs.slice(i,i+9));
-  $('lbody').innerHTML=`<div class="pages" style="--cv:${cover(b)}">${pg.map(p=>`<div class="pg">${Array.from({length:9},(_,i)=>p[i]?`<button class="c" data-card="${esc(p[i].id)}" data-k="${esc(p[i].k)}" aria-label="${esc(p[i].name)}">${im(p[i])}</button>`:'<div class="im"></div>').join('')}</div>`).join('')}</div>
-<p class="soft">${cs.length?`${pg.length} page${pg.length>1?'s':''}, glisse pour tourner.`:'Ouvre une carte de ta collection, puis choisis ce livre dans « Ranger dans un livre ».'}</p><button class="btn" id="bdel">Supprimer ce livre</button>`;
-  $('bdel').onclick=e=>{if(e.target.dataset.ok){S.books=S.books.filter(x=>x!==b);bid=null;touch();save();livres()}else{e.target.dataset.ok=1;e.target.textContent='Confirmer (tes cartes restent dans la collection)'}};
+  const b=S.books.find(x=>x.id===bid);$('lback').hidden=!b;$('ladd').innerHTML=`<svg class="i"><use href="#${b?'o':'p'}"/></svg>`;$('ladd').setAttribute('aria-label',b?'Modifier ce livre':'Créer un livre');
+  if(!b){$('ltitle').textContent='Mes livres';
+    $('lbody').innerHTML=S.books.length?`<div class="shelf">${S.books.map(b=>{const cs=b.k.map(cardOf).filter(Boolean);return`<button data-b="${esc(b.id)}">${cov(b)}<strong>${esc(b.n)}</strong><span class="soft sm">${cs.length} carte${cs.length>1?'s':''} · ${eur(cs.reduce((t,c)=>t+(c.p||0)*c.q,0))}</span></button>`}).join('')}</div>`:'<div class="none"><p class="soft">Un livre regroupe des cartes de ta collection, rangées en pochettes comme dans un vrai classeur.</p><button class="btn go" id="lfirst">Créer mon premier livre</button></div>';
+    if($('lfirst'))$('lfirst').onclick=()=>bookForm();
+    $('lbody').querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{bid=x.dataset.b;bpg=0;livres();scrollTo(0,0)});return}
+  const f=b.f===4?4:9,cs=b.k.map(cardOf).filter(Boolean),N=Math.ceil((cs.length+1)/f),T=()=>$('ltitle').innerHTML=`${esc(b.n)}<span class="soft sm">Page ${bpg+1} / ${N}</span>`;bpg=Math.min(bpg,N-1);T();
+  $('lbody').innerHTML=`${b.d?`<p class="soft" style="margin-top:0;text-align:center">${esc(b.d)}</p>`:''}<div class="pages" style="--cv:${cover(b)}">${Array.from({length:N},(_,p)=>`<div class="pg f${f}"><div class="rings">${'<i></i>'.repeat(6)}</div>${Array.from({length:f},(_,i)=>{const c=cs[p*f+i];return c?`<button class="c" data-card="${esc(c.id)}" data-k="${esc(c.k)}" aria-label="${esc(c.name)}">${im(c)}</button>`:'<button class="pk" data-pick aria-label="Pochette vide, ajouter une carte"></button>'}).join('')}</div>`).join('')}</div>
+<p class="soft sm" style="text-align:center">Touche une pochette vide pour y ranger une carte${N>1?', glisse pour tourner les pages':''}.</p>`;
+  const P=$('lbody').querySelector('.pages');P.scrollLeft=bpg*(P.clientWidth+16);P.addEventListener('scroll',()=>{const n=Math.round(P.scrollLeft/(P.clientWidth+16));if(n!==bpg&&n<N){bpg=n;T()}},{passive:true});
+  P.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>picker(b));
+}
+function picker(b){
+  const l=S.cards.filter(c=>!b.k.includes(c.k)).sort((a,b)=>b.t-a.t);
+  pane2('Ranger des cartes','','',l.length?`<div class="grid">${l.map(c=>tile(c,{k:c.k,g:c.g,q:c.q,price:c.p}).replace('data-card','data-pk')).join('')}</div>`:'<p class="soft">Toutes tes cartes sont déjà dans ce livre, ou ta collection est vide.</p>');dlg.scrollTop=0;
+  dlg.querySelectorAll('[data-pk]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;if(b.k.includes(k)){b.k=b.k.filter(y=>y!==k);x.classList.remove('sel')}else{b.k.push(k);x.classList.add('sel')}touch();save();livres()});
+}
+function bookForm(b=null,first=null){
+  const o=b?{...b}:{n:'',d:'',e:'flamme',c:3,f:9,k:first?[first]:[]};
+  pane2(b?'Modifier le livre':'Nouveau livre','<button class="rnd" data-x aria-label="Annuler"><svg class="i"><use href="#x"/></svg></button>','<button class="rnd ok" id="bok" aria-label="Enregistrer"><svg class="i"><use href="#c"/></svg></button>',
+`<div id="pv"></div><form id="bf"><label>Nom du livre<input id="bn" maxlength="40" placeholder="Mes promos, Nuit Noire complet…" value="${esc(o.n)}"></label>
+<h3>Emblème gravé</h3><div class="ems">${[...Object.keys(EM),'carte'].map(e=>`<button type="button" data-e="${e}">${e==='carte'?'<svg class="em" viewBox="0 0 48 48"><rect x="12" y="6" width="24" height="36" rx="4"/><path d="M17 12h14v12H17zM17 31h14M17 36h9"/></svg>':emb(e)}${e==='carte'?'Une carte':EN2[e]}</button>`).join('')}</div>
+<label>Description, facultatif<input id="bd" maxlength="120" placeholder="Classeur dédié aux cartes secrètes" value="${esc(o.d||'')}"></label>
+<h3>Couleur</h3><div class="cols">${CV.map((c,i)=>`<button type="button" data-c="${i}" style="--cv:${c}"><i></i>${CN[i]}</button>`).join('')}</div>
+<h3>Pochettes par page</h3><div class="two"><button type="button" class="btn" data-f="9">9 (3 × 3)</button><button type="button" class="btn" data-f="4">4 (2 × 2)</button></div>
+<button class="btn go">${b?'Enregistrer':'Créer le livre'}</button>${b?'<button type="button" class="btn" id="bdel">Supprimer ce livre</button>':''}</form>`);dlg.scrollTop=0;
+  if(b&&!Number.isInteger(o.c))o.c=CV.indexOf(cover(b));
+  const F=$('bf'),up=()=>{$('pv').innerHTML=cov(o)+(o.e==='carte'?'<p class="soft sm">La première carte rangée sert de couverture.</p>':'');for(const [q,k] of[['e','e'],['c','c'],['f','f']])F.querySelectorAll('[data-'+q+']').forEach(x=>x.setAttribute('aria-pressed',x.dataset[q]===String(o[k]||(k==='f'?9:'etoile'))))};up();
+  F.onclick=e=>{const x=e.target.closest('[data-e],[data-c],[data-f]');if(!x)return;if(x.dataset.e)o.e=x.dataset.e;else if(x.dataset.c)o.c=+x.dataset.c;else o.f=+x.dataset.f;up()};
+  const ok=()=>{o.n=$('bn').value.trim()||'Mon livre';o.d=$('bd').value.trim();if(b)Object.assign(b,o);else{o.id=uid();S.books.push(o);bid=o.id;bpg=0}touch();save();dlg.close();go('liv')};
+  F.onsubmit=e=>{e.preventDefault();ok()};$('bok').onclick=ok;
+  if(b)$('bdel').onclick=e=>{if(!e.target.dataset.ok){e.target.dataset.ok=1;e.target.textContent='Confirmer (tes cartes restent dans la collection)';return}S.books=S.books.filter(x=>x!==b);bid=null;touch();save();dlg.close();livres()};
 }
 $('lback').onclick=()=>{bid=null;livres()};
-$('ladd').onclick=()=>{show('<h2>Nouveau livre</h2><form id="bf" class="sh" style="padding:0"><input id="bn" required maxlength="40" placeholder="Nom du livre" aria-label="Nom du livre"><button class="btn go">Créer</button></form>');$('bf').onsubmit=e=>{e.preventDefault();const n=$('bn').value.trim();if(!n)return;S.books.push({id:uid(),n,k:[],c:S.books.length%6});touch();save();dlg.close();livres()}};
+$('ladd').onclick=()=>bookForm(S.books.find(x=>x.id===bid)||null);
 
 /* ---------- découvrir ---------- */
 let idx=null,setId=null;
@@ -423,7 +522,7 @@ let ready=false;
 async function discover(){
   if(setId||$('dq').value)return;
   let s;try{s=await index()}catch{$('series').innerHTML='<p>Impossible de charger les extensions. Vérifie ta connexion, puis rouvre cet onglet.</p>';return}
-  $('series').innerHTML=s.map((e,i)=>`<details${i?'':' open'}><summary>${esc(e.name)} <span class="soft">${e.sets.length}</span></summary>${e.sets.map(x=>`<button class="box st" data-set="${esc(x.id)}">${logo(x)}<span><strong>${esc(x.name)}</strong><span class="bar2"><i style="width:${x.n?Math.min(100,owned(x.id)/x.n*100):0}%"></i></span></span><span class="soft">${owned(x.id)} / ${x.n}</span></button>`).join('')}</details>`).join('');
+  $('series').innerHTML=s.map((e,i)=>`<details${i?'':' open'}><summary>${esc(e.name)} <span class="soft">${e.sets.length}</span></summary>${e.sets.map(x=>`<button class="box st" data-set="${esc(x.id)}">${logo(x)}<strong>${esc(x.name)}</strong><span class="own${owned(x.id)?' has':''}"><b>${owned(x.id)} / ${x.o||x.n}</b>possédées</span><svg class="i"><use href="#n"/></svg></button>`).join('')}</details>`).join('');
   $('series').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>openSet(b.dataset.set));
   if(!ready){ready=true;flow(s).catch(()=>{ready=false})}
 }
@@ -749,16 +848,18 @@ async function exporter(){
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});ok()}catch(e){if(e.name!=='AbortError')toast('Export impossible, réessaie')}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);ok();
 }
-$('opt').onclick=()=>{show(`<h2>Sauvegarde</h2><p>Ta collection est enregistrée sur cet iPhone uniquement. Ajoute l'app à l'écran d'accueil : sinon Safari peut effacer ses données après 7 jours sans visite. Un rappel s'affiche si tes derniers ajouts n'ont pas été exportés depuis 7 jours.</p><p class="soft">${S.exp?'Dernier export : '+new Date(S.exp).toLocaleDateString('fr-FR'):'Aucun export pour l’instant'}</p><button class="btn go" id="ex">Exporter ma collection</button><button class="btn" id="im2">Importer une sauvegarde</button><p class="soft sm">Visuels, noms et cotes : TCGdex, prix Cardmarket. Application personnelle, non affiliée à Pokémon, Nintendo ou Cardmarket.</p>`);
+$('opt').onclick=()=>{show(`<h2>Réglages et sauvegarde</h2><p>Ta collection est enregistrée sur cet iPhone uniquement. Ajoute l'app à l'écran d'accueil : sinon Safari peut effacer ses données après 7 jours sans visite. Un rappel s'affiche si tes derniers ajouts n'ont pas été exportés depuis 7 jours.</p><p class="soft">${S.exp?'Dernier export : '+new Date(S.exp).toLocaleDateString('fr-FR'):'Aucun export pour l’instant'}</p><h2 style="font-size:19px">Ambiance</h2><div class="two"><button class="btn" data-th="" aria-pressed="${!S.th}">Colorée</button><button class="btn" data-th="nuit" aria-pressed="${S.th==='nuit'}">Sombre</button></div><button class="btn go" id="ex">Exporter ma collection</button><button class="btn" id="im2">Importer une sauvegarde</button><p class="soft sm">Visuels, noms et cotes : TCGdex, prix Cardmarket. Application personnelle, non affiliée à Pokémon, Nintendo ou Cardmarket.</p>`);
+  dlg.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.th=b.dataset.th;theme();save();dlg.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $('ex').onclick=exporter;
   $('im2').onclick=()=>$('imp').click()};
 $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const o=JSON.parse(await f.text());if(!Array.isArray(o.cards)||!o.cards.every(c=>c&&typeof c.k==='string'&&typeof c.id==='string'&&typeof c.name==='string'))throw 0;
     let n=0;for(const c of o.cards)if(!S.cards.some(x=>x.k===c.k)){S.cards.push({...c,set:String(c.set||''),q:Math.max(1,+c.q||1),p:typeof c.p==='number'?c.p:null});n++}
-    for(const b of Array.isArray(o.books)?o.books:[])if(b?.id&&Array.isArray(b.k)&&!S.books.some(x=>x.id===b.id))S.books.push({id:String(b.id),n:String(b.n),k:b.k.map(String)});
+    for(const b of Array.isArray(o.books)?o.books:[])if(b?.id&&Array.isArray(b.k)&&!S.books.some(x=>x.id===b.id))S.books.push({id:String(b.id),n:String(b.n),k:b.k.map(String),d:String(b.d||''),e:EM[b.e]||b.e==='carte'?b.e:'etoile',c:Number.isInteger(b.c)?b.c:0,f:b.f===4?4:9});
     if(!S.hist.length&&Array.isArray(o.hist))S.hist=o.hist.filter(h=>typeof h?.v==='number');touch();snap();save();dlg.close();go('col');toast(n+' cartes importées')}catch{toast('Ce fichier n\'est pas une sauvegarde valide')}};
 
-go('col');refresh(false);
+function theme(){document.documentElement.classList.toggle('nuit',S.th==='nuit')}
+theme();go('col');refresh(false);
 }
 </script>
 </body>
