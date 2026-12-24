@@ -273,6 +273,13 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;mi
 .tbl tbody tr:hover td{background:var(--sleeve)}
 .tbl .no{font:800 13px/1 var(--f-display);font-stretch:75%;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbl .nm{display:flex;align-items:center;gap:10px}
+.art{display:block;position:relative;overflow:hidden;aspect-ratio:1.625;background:var(--sleeve)}
+.art img{position:absolute;width:131.6%;max-width:none;height:auto;left:-15.8%;top:-36.8%;display:block}
+.art.ev img{left:-21%}
+.art.c-art{position:absolute;left:7cqw;width:calc(100% - 14cqw);top:25.5%;border-radius:4cqw;pointer-events:none}
+.card.has-art .c-genus{display:none}
+.art.f-art{width:min(100%,380px);margin:0 auto;border-radius:14px;box-shadow:var(--shadow-sm)}
+.art.l-art{width:58px;flex:none;border-radius:6px}
 .tbl .lt{width:30px;height:42px;object-fit:cover;border-radius:5px;flex:none;background:var(--sleeve)}
 .tbl .nm b{display:block;font-weight:750}
 .tbl .nm span{font-size:12.5px;color:var(--ink-2)}
@@ -594,9 +601,9 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
       <label class="check"><input type="checkbox" id="s-sec"> Commencer chaque génération sur une nouvelle page</label>
       <p class="hint">Les numéros de page, de feuille et d'emplacement suivent ces réglages : de quoi préparer un vrai classeur.</p>
       <p class="hint" id="s-store" hidden></p>
-      <h3>Cartes</h3>
-      <label class="check"><input type="checkbox" id="s-cards"> Afficher les cartes dans les pochettes</label>
-      <p class="hint">Images chargées depuis la base TCGdex : il faut une connexion. Tes propres images passent en premier.</p>
+      <h3>Illustrations</h3>
+      <label class="check"><input type="checkbox" id="s-cards"> Afficher les illustrations dans les pochettes</label>
+      <p class="hint">Illustrations des cartes, chargées depuis la base TCGdex : il faut une connexion. Tes propres images passent en premier.</p>
       <h3>Mes images</h3>
       <div class="chips"><button class="chip" id="im-out">Exporter</button><button class="chip" id="im-in">Importer une sauvegarde</button></div>
       <input type="file" id="im-file" accept=".json,application/json" hidden>
@@ -652,7 +659,7 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
   </div>
   <footer class="foot">
     <p>Stades selon la convention des cartes : les bébés (Pichu, Toudoudou…) ne décalent pas les stades et les Pokémon fossiles sont Niveau 1. Les conditions d'évolution sont celles des jeux les plus récents ; les anciennes méthodes sont indiquées dans chaque fiche.</p>
-    <p>Données : PokéAPI, noms français officiels. Images des cartes : TCGdex. La 10<sup>e</sup> génération, annoncée pour 2027, n'est pas encore au Pokédex national. Outil non officiel ; Pokémon et les noms des Pokémon appartiennent à Nintendo, Creatures et GAME FREAK.</p>
+    <p>Données : PokéAPI, noms français officiels. Illustrations des cartes : TCGdex. La 10<sup>e</sup> génération, annoncée pour 2027, n'est pas encore au Pokédex national. Outil non officiel ; Pokémon et les noms des Pokémon appartiennent à Nintendo, Creatures et GAME FREAK.</p>
   </footer>
  </div>
 </div>
@@ -927,11 +934,11 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
     var how = p.h ? p.h[0] : null;
     var label = 'N° ' + p.i + ' ' + p.n + ', ' + STAGE[p.s] + (p.baby ? ', bébé' : '') + (how ? ', ' + how[1] : '') + '. ' + nextText(p).replace('→', 'évolue en') + (p.needs ? '. Guide d\'évolution dans la fiche' : '');
     var ph = photoOf(p.i), style = ' style="--c1:var(--t-' + t1 + ');--c2:var(--t-' + t2 + ')"', hlc = S.hl === p.i ? ' hl' : '';
-    var cd = ph ? '' : cardImg(p.i, 'low', 'c-photo');
-    if (cd || (ph && isCardShape(ph.r))) {
+    var cd = ph ? '' : cardArt(p.i, 'low', 'c-art');
+    if (ph && isCardShape(ph.r)) {
       var sub = how ? how[0] : (p.o ? 'Fossile : ' + p.o : nextText(p));
       return '<button class="pocket' + hlc + '" data-id="' + p.i + '" aria-label="' + esc(label + (ph ? ' Image ajoutée.' : '')) + '">' +
-        '<span class="card photo"' + style + '>' + (cd || '<img class="c-photo" data-ph="' + p.i + '" src="' + blobUrl(ph.a) + '" alt="" loading="lazy" decoding="async">') +
+        '<span class="card photo"' + style + '>' + '<img class="c-photo" data-ph="' + p.i + '" src="' + blobUrl(ph.a) + '" alt="" loading="lazy" decoding="async">' +
         '<span class="c-chip">N° ' + pad(p.i) + '</span>' +
         '<span class="c-strip"><span class="c-stage">' + pips(p.s) + STAGE[p.s] + (p.needs ? icon('i-book', 'gb') : '') + '</span><span class="sh">' + esc(sub) + '</span></span></span></button>';
     }
@@ -940,12 +947,12 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
     else if (how) low += '<span class="c-from">' + esc(fromLine(p)) + '</span><span class="c-how">' + icon(KIND_ICON[how[2]]) + esc(how[0]) + '</span>';
     low += '<span class="c-next' + (!how && !p.o && p.c ? ' key' : '') + '">' + esc(nextText(p)) + (p.needs ? icon('i-book', 'gb') : '') + '</span>';
     return '<button class="pocket' + hlc + '" data-id="' + p.i + '" aria-label="' + esc(label + (ph ? ' Image ajoutée.' : '')) + '">' +
-      '<span class="card"' + style + '>' +
+      '<span class="card' + (cd ? ' has-art' : '') + '"' + style + '>' +
       '<span class="c-top"><span class="c-no">N° ' + pad(p.i) + '</span><span class="c-types">' + p.t.map(typePill).join('') + '</span></span>' +
       '<span class="c-name">' + esc(p.n) + '</span>' +
       '<span class="c-genus">Pokémon ' + esc(p.g) + '</span>' +
       '<span class="c-low">' + low + '</span>' +
-      (ph ? '<img class="c-pic" data-ph="' + p.i + '" src="' + blobUrl(ph.a) + '" alt="" loading="lazy" decoding="async">' : '<span class="c-mark d' + String(p.i).length + '" aria-hidden="true">' + p.i + '</span>') +
+      (ph ? '<img class="c-pic" data-ph="' + p.i + '" src="' + blobUrl(ph.a) + '" alt="" loading="lazy" decoding="async">' : cd || '<span class="c-mark d' + String(p.i).length + '" aria-hidden="true">' + p.i + '</span>') +
       '</span></button>';
   }
 
@@ -1106,7 +1113,7 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
       else src = '<span class="muted">—</span>';
       var nxt = p.c ? p.c.map(function (i) { var c = BY.get(i); return esc(c.n) + ' <span class="sub">· ' + esc(c.h[0][0]) + '</span>' + (c.K ? icon('i-book', 'gb') : ''); }).join('<br>') : '<span class="muted">' + (p.f || p.o ? 'Stade final' : "N'évolue pas") + '</span>';
       var lph = photoOf(p.i);
-      return '<tr data-id="' + p.i + '"><td class="no">' + pad(p.i) + '</td><td class="nm">' + (lph ? '<img class="lt" data-ph="' + p.i + '" src="' + blobUrl(lph.a) + '" alt="" loading="lazy">' : cardImg(p.i, 'low', 'lt')) + '<div><b>' + esc(p.n) + '</b><span>' + esc(p.e) + '</span></div></td>' +
+      return '<tr data-id="' + p.i + '"><td class="no">' + pad(p.i) + '</td><td class="nm">' + (lph ? '<img class="lt" data-ph="' + p.i + '" src="' + blobUrl(lph.a) + '" alt="" loading="lazy">' : cardArt(p.i, 'low', 'l-art')) + '<div><b>' + esc(p.n) + '</b><span>' + esc(p.e) + '</span></div></td>' +
         '<td><span class="tps">' + p.t.map(typePill).join('') + '</span></td>' +
         '<td><span class="stg">' + pips(p.s) + STAGE[p.s] + (p.baby ? ' · bébé' : '') + '</span></td>' +
         '<td>' + src + '</td><td>' + nxt + '</td></tr>';
@@ -1194,18 +1201,22 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
           return cardDB('readwrite', function (o) { return o.put({ t: Date.now(), map: m }, 'v1'); }).catch(function () {});
         });
       });
-    }).catch(function () { if (!CARD.map) { CARD.err = true; refreshFiche(); toast('Cartes injoignables : vérifie ta connexion.'); } }).then(function () { CARD.busy = false; });
+    }).catch(function () { if (!CARD.map) { CARD.err = true; refreshFiche(); toast('Illustrations injoignables : vérifie ta connexion.'); } }).then(function () { CARD.busy = false; });
   }
   function cardList(id) { return ((CARD.on && CARD.map && CARD.map[id]) || []).filter(function (u) { return !CARD.bad.has(u); }); }
   function cardOf(id) { var l = cardList(id), k = CARD.pick[id]; return l.indexOf(k) >= 0 ? k : l[0] || null; }
-  function cardImg(id, q, cls) { var u = cardOf(id); return u ? '<img class="' + cls + '" data-card="' + u + '" src="' + u + '/' + q + '.webp" alt="" loading="lazy" decoding="async">' : ''; }
+  // on ne montre que l'illustration : la carte est recadrée par .art
+  function cardArt(id, q, cls, alt) {
+    var u = cardOf(id);
+    return u ? '<span class="art ' + cls + (BY.get(id).s ? ' ev' : '') + '"><img data-card="' + u + '" src="' + u + '/' + q + '.webp" alt="' + (alt || '') + '" loading="lazy" decoding="async"></span>' : '';
+  }
   function cardSection(p) {
     if (!CARD.on) return '';
     var l = cardList(p.i), u = cardOf(p.i);
-    if (!u) return CARD.err || !CARD.map ? '' : '<section class="f-sec"><h3>Carte</h3><p class="f-note">Aucune image de carte trouvée pour ' + esc(p.n) + '.</p></section>';
-    return '<section class="f-sec"><h3>Carte</h3><div class="ph-wrap">' + cardImg(p.i, 'high', 'ph-img').replace('alt=""', 'alt="Carte ' + esc(p.n) + '"') + '</div>' +
-      (l.length > 1 ? '<div class="ph-actions"><button class="btn-ghost" data-cv="-1" aria-label="Carte précédente">' + icon('i-prev') + '</button><span class="f-note" style="margin:0;align-self:center">Carte ' + (l.indexOf(u) + 1) + ' sur ' + l.length + '</span><button class="btn-ghost" data-cv="1" aria-label="Carte suivante">' + icon('i-next') + '</button></div>' +
-      '<p class="f-note">La carte choisie s\'affiche dans la pochette' + (photoOf(p.i) ? ' si tu retires ton image' : '') + '.</p>' : '') + '</section>';
+    if (!u) return CARD.err || !CARD.map ? '' : '<section class="f-sec"><h3>Illustration</h3><p class="f-note">Aucune illustration trouvée pour ' + esc(p.n) + '.</p></section>';
+    return '<section class="f-sec"><h3>Illustration</h3><div class="ph-wrap">' + cardArt(p.i, 'high', 'f-art', 'Illustration de ' + esc(p.n)) + '</div>' +
+      (l.length > 1 ? '<div class="ph-actions"><button class="btn-ghost" data-cv="-1" aria-label="Illustration précédente">' + icon('i-prev') + '</button><span class="f-note" style="margin:0;align-self:center">Illustration ' + (l.indexOf(u) + 1) + ' sur ' + l.length + '</span><button class="btn-ghost" data-cv="1" aria-label="Illustration suivante">' + icon('i-next') + '</button></div>' +
+      '<p class="f-note">L\'illustration choisie s\'affiche dans la pochette' + (photoOf(p.i) ? ' si tu retires ton image' : '') + '.</p>' : '') + '</section>';
   }
   document.addEventListener('error', function (e) {
     var im = e.target, u = im && im.tagName === 'IMG' && im.dataset ? im.dataset.card : '';
