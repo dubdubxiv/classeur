@@ -295,7 +295,7 @@ for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>docu
 /* ---------- collection ---------- */
 function col(){
   const n=S.cards.reduce((t,c)=>t+c.q,0),v=total(),ref=S.cards.filter(c=>c.p&&c.a30),r=ref.reduce((t,c)=>t+c.a30*c.q,0),pc=r?(ref.reduce((t,c)=>t+c.p*c.q,0)/r-1)*100:0;
-  $('tot').textContent=eur(v);$('tot').style.fontSize=eur(v).length>8&&n?'33px':'';
+  $('tot').textContent=eur(v);$('tot').style.fontSize=!n?'':eur(v).length>10?'27px':eur(v).length>8?'33px':'';
   $('sub').innerHTML=n?`${n} carte${n>1?'s':''}${r?` · <span style="color:var(--${pc<0?'down':'up'})">${pc>0?'+':''}${pc.toFixed(1).replace('.',',')} %</span> face à la moyenne 30 jours`:''}`:'Tendance Cardmarket';
   $('ctools').hidden=!n;$('cnone').hidden=!!n;
   const sets=[...new Set(S.cards.map(c=>c.set))].sort((a,b)=>a.localeCompare(b,'fr')),was=$('fset').value;
