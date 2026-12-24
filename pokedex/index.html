@@ -594,6 +594,9 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
       <label class="check"><input type="checkbox" id="s-sec"> Commencer chaque génération sur une nouvelle page</label>
       <p class="hint">Les numéros de page, de feuille et d'emplacement suivent ces réglages : de quoi préparer un vrai classeur.</p>
       <p class="hint" id="s-store" hidden></p>
+      <h3>Cartes</h3>
+      <label class="check"><input type="checkbox" id="s-cards"> Afficher les cartes dans les pochettes</label>
+      <p class="hint">Images chargées depuis la base TCGdex : il faut une connexion. Tes propres images passent en premier.</p>
       <h3>Mes images</h3>
       <div class="chips"><button class="chip" id="im-out">Exporter</button><button class="chip" id="im-in">Importer une sauvegarde</button></div>
       <input type="file" id="im-file" accept=".json,application/json" hidden>
@@ -649,7 +652,7 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
   </div>
   <footer class="foot">
     <p>Stades selon la convention des cartes : les bébés (Pichu, Toudoudou…) ne décalent pas les stades et les Pokémon fossiles sont Niveau 1. Les conditions d'évolution sont celles des jeux les plus récents ; les anciennes méthodes sont indiquées dans chaque fiche.</p>
-    <p>Données : PokéAPI, noms français officiels. La 10<sup>e</sup> génération, annoncée pour 2027, n'est pas encore au Pokédex national. Outil non officiel ; Pokémon et les noms des Pokémon appartiennent à Nintendo, Creatures et GAME FREAK.</p>
+    <p>Données : PokéAPI, noms français officiels. Images des cartes : TCGdex. La 10<sup>e</sup> génération, annoncée pour 2027, n'est pas encore au Pokédex national. Outil non officiel ; Pokémon et les noms des Pokémon appartiennent à Nintendo, Creatures et GAME FREAK.</p>
   </footer>
  </div>
 </div>
@@ -924,10 +927,11 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
     var how = p.h ? p.h[0] : null;
     var label = 'N° ' + p.i + ' ' + p.n + ', ' + STAGE[p.s] + (p.baby ? ', bébé' : '') + (how ? ', ' + how[1] : '') + '. ' + nextText(p).replace('→', 'évolue en') + (p.needs ? '. Guide d\'évolution dans la fiche' : '');
     var ph = photoOf(p.i), style = ' style="--c1:var(--t-' + t1 + ');--c2:var(--t-' + t2 + ')"', hlc = S.hl === p.i ? ' hl' : '';
-    if (ph && isCardShape(ph.r)) {
+    var cd = ph ? '' : cardImg(p.i, 'low', 'c-photo');
+    if (cd || (ph && isCardShape(ph.r))) {
       var sub = how ? how[0] : (p.o ? 'Fossile : ' + p.o : nextText(p));
-      return '<button class="pocket' + hlc + '" data-id="' + p.i + '" aria-label="' + esc(label + ' Image ajoutée.') + '">' +
-        '<span class="card photo"' + style + '><img class="c-photo" data-ph="' + p.i + '" src="' + blobUrl(ph.a) + '" alt="" loading="lazy" decoding="async">' +
+      return '<button class="pocket' + hlc + '" data-id="' + p.i + '" aria-label="' + esc(label + (ph ? ' Image ajoutée.' : '')) + '">' +
+        '<span class="card photo"' + style + '>' + (cd || '<img class="c-photo" data-ph="' + p.i + '" src="' + blobUrl(ph.a) + '" alt="" loading="lazy" decoding="async">') +
         '<span class="c-chip">N° ' + pad(p.i) + '</span>' +
         '<span class="c-strip"><span class="c-stage">' + pips(p.s) + STAGE[p.s] + (p.needs ? icon('i-book', 'gb') : '') + '</span><span class="sh">' + esc(sub) + '</span></span></span></button>';
     }
@@ -1102,7 +1106,7 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
       else src = '<span class="muted">—</span>';
       var nxt = p.c ? p.c.map(function (i) { var c = BY.get(i); return esc(c.n) + ' <span class="sub">· ' + esc(c.h[0][0]) + '</span>' + (c.K ? icon('i-book', 'gb') : ''); }).join('<br>') : '<span class="muted">' + (p.f || p.o ? 'Stade final' : "N'évolue pas") + '</span>';
       var lph = photoOf(p.i);
-      return '<tr data-id="' + p.i + '"><td class="no">' + pad(p.i) + '</td><td class="nm">' + (lph ? '<img class="lt" data-ph="' + p.i + '" src="' + blobUrl(lph.a) + '" alt="" loading="lazy">' : '') + '<div><b>' + esc(p.n) + '</b><span>' + esc(p.e) + '</span></div></td>' +
+      return '<tr data-id="' + p.i + '"><td class="no">' + pad(p.i) + '</td><td class="nm">' + (lph ? '<img class="lt" data-ph="' + p.i + '" src="' + blobUrl(lph.a) + '" alt="" loading="lazy">' : cardImg(p.i, 'low', 'lt')) + '<div><b>' + esc(p.n) + '</b><span>' + esc(p.e) + '</span></div></td>' +
         '<td><span class="tps">' + p.t.map(typePill).join('') + '</span></td>' +
         '<td><span class="stg">' + pips(p.s) + STAGE[p.s] + (p.baby ? ' · bébé' : '') + '</span></td>' +
         '<td>' + src + '</td><td>' + nxt + '</td></tr>';
@@ -1127,7 +1131,7 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
     if (!CAP.db) return '';
     var ph = photoOf(p.i), can = !!CAP.assets, busy = CAP.busy.has(p.i);
     if (!ph && !can) return '';
-    var h = '<section class="f-sec"><h3>Image</h3>';
+    var h = '<section class="f-sec"><h3>Mon image</h3>';
     if (ph) h += '<div class="ph-wrap"><img class="ph-img" data-ph="' + p.i + '" src="' + blobUrl(ph.a) + '" alt="Image importée pour ' + esc(p.n) + '"></div>';
     if (can) {
       h += '<div class="ph-actions" data-drop="' + p.i + '">' +
@@ -1140,6 +1144,82 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
     if (CAP.err) h += '<p class="f-note">Les images ne peuvent pas être chargées pendant cette visite.</p>';
     return h + '</section>';
   }
+  // ------- cartes de la base TCGdex : seules les adresses sont gardées, les images restent chez eux
+  var CARD = { on: store.get('cartes', true) !== false, map: null, pick: store.get('carte', {}) || {}, bad: new Set(), err: false, busy: false };
+  var SERIES = ['sv', 'swsh', 'me', 'sm', 'xy', 'bw', 'hgss', 'pl', 'dp', 'ex', 'ecard', 'neo', 'gym', 'base'];
+  function ckey(n) { return norm(n.replace(/♀/g, 'xf').replace(/♂/g, 'xm')).replace(/[^a-z0-9]/g, ''); }
+  function nameKeys(n) {
+    var a = n.replace(/[‐-―]/g, '-').trim(), b = a, c;
+    do { c = b; b = b.replace(/(?:[\s-]+(?:ex|gx|v|vmax|vstar|v-union|niv\.?\s*x|lv\.?\s*x|niv\.?\s*\d+|legende|légende|turbo|break|étoile|star|prime)|\s*[δ☆★◇])$/i, '').trim(); } while (b !== c);
+    var d = b.replace(/^(?:m[ée]ga[\s-]+|m\s+|primo[\s-]+)/i, '').replace(/\s+(?:de|du|des|d')\s*.+$/i, '').replace(/^(?:alolan|galarian|hisuian|paldean|mega|dark|light)\s+/i, '').trim();
+    return [ckey(a), ckey(b), ckey(d)];
+  }
+  function indexCards(list, field, map, only) {
+    var by = new Map();
+    DATA.forEach(function (p) { if (!only || only.has(p.i)) by.set(ckey(p[field]), p.i); });
+    var tmp = {};
+    list.forEach(function (c) {
+      if (!c || typeof c.name !== 'string' || !/^https:\/\/assets\.tcgdex\.net\/[\w.\/-]+$/.test(c.image || '')) return;
+      var k = nameKeys(c.name), id = 0, sc = 0;
+      for (; sc < 3 && !id; sc++) id = by.get(k[sc]) || 0;
+      if (!id) return;
+      var ser = c.image.split('/')[4], so = SERIES.indexOf(ser);
+      if (ser === 'tcgp') so = 90; else if (so < 0) so = 40;
+      (tmp[id] = tmp[id] || []).push([(ser === 'tcgp' ? 1000 : 0) + (sc - 1) * 100 + so, parseInt(c.localId, 10) || 900, c.image]);
+    });
+    Object.keys(tmp).forEach(function (id) {
+      map[id] = tmp[id].sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+    });
+  }
+  function cardDB(mode, f) {
+    return new Promise(function (ok, ko) {
+      var q = indexedDB.open('pokedex-cartes', 1);
+      q.onupgradeneeded = function () { q.result.createObjectStore('c'); };
+      q.onerror = function () { ko(q.error); };
+      q.onsuccess = function () { var t = q.result.transaction('c', mode), r = f(t.objectStore('c')); t.oncomplete = function () { ok(r.result); q.result.close(); }; t.onerror = t.onabort = function () { ko(t.error); }; };
+    });
+  }
+  function getCards(lang) { return fetch('https://api.tcgdex.net/v2/' + lang + '/cards').then(function (r) { if (!r.ok) throw r.status; return r.json(); }); }
+  function loadCards() {
+    if (!CARD.on || CARD.busy) return;
+    CARD.busy = true; CARD.err = false;
+    cardDB('readonly', function (o) { return o.get('v1'); }).catch(function () {}).then(function (c) {
+      if (c && c.map) { CARD.map = c.map; onPhotosChanged(); if (Date.now() - c.t < 6048e5) return; }
+      return getCards('fr').then(function (l) {
+        var m = {}; indexCards(l, 'n', m);
+        var miss = new Set(DATA.filter(function (p) { return !m[p.i]; }).map(function (p) { return p.i; }));
+        return (miss.size ? getCards('en').then(function (e) { indexCards(e, 'e', m, miss); }).catch(function () {}) : Promise.resolve()).then(function () {
+          if (!Object.keys(m).length) throw 0;
+          CARD.map = m; onPhotosChanged();
+          return cardDB('readwrite', function (o) { return o.put({ t: Date.now(), map: m }, 'v1'); }).catch(function () {});
+        });
+      });
+    }).catch(function () { if (!CARD.map) { CARD.err = true; refreshFiche(); toast('Cartes injoignables : vérifie ta connexion.'); } }).then(function () { CARD.busy = false; });
+  }
+  function cardList(id) { return ((CARD.on && CARD.map && CARD.map[id]) || []).filter(function (u) { return !CARD.bad.has(u); }); }
+  function cardOf(id) { var l = cardList(id), k = CARD.pick[id]; return l.indexOf(k) >= 0 ? k : l[0] || null; }
+  function cardImg(id, q, cls) { var u = cardOf(id); return u ? '<img class="' + cls + '" data-card="' + u + '" src="' + u + '/' + q + '.webp" alt="" loading="lazy" decoding="async">' : ''; }
+  function cardSection(p) {
+    if (!CARD.on) return '';
+    var l = cardList(p.i), u = cardOf(p.i);
+    if (!u) return CARD.err || !CARD.map ? '' : '<section class="f-sec"><h3>Carte</h3><p class="f-note">Aucune image de carte trouvée pour ' + esc(p.n) + '.</p></section>';
+    return '<section class="f-sec"><h3>Carte</h3><div class="ph-wrap">' + cardImg(p.i, 'high', 'ph-img').replace('alt=""', 'alt="Carte ' + esc(p.n) + '"') + '</div>' +
+      (l.length > 1 ? '<div class="ph-actions"><button class="btn-ghost" data-cv="-1" aria-label="Carte précédente">' + icon('i-prev') + '</button><span class="f-note" style="margin:0;align-self:center">Carte ' + (l.indexOf(u) + 1) + ' sur ' + l.length + '</span><button class="btn-ghost" data-cv="1" aria-label="Carte suivante">' + icon('i-next') + '</button></div>' +
+      '<p class="f-note">La carte choisie s\'affiche dans la pochette' + (photoOf(p.i) ? ' si tu retires ton image' : '') + '.</p>' : '') + '</section>';
+  }
+  document.addEventListener('error', function (e) {
+    var im = e.target, u = im && im.tagName === 'IMG' && im.dataset ? im.dataset.card : '';
+    if (!u || navigator.onLine === false || CARD.bad.has(u)) return;
+    CARD.bad.add(u); onPhotosChanged();
+  }, true);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-cv]'); if (!b || !ficheId) return;
+    var l = cardList(ficheId), k = l.indexOf(cardOf(ficheId)), d = Number(b.dataset.cv);
+    if (!l.length) return;
+    CARD.pick[ficheId] = l[(k + d + l.length) % l.length]; store.set('carte', CARD.pick);
+    onPhotosChanged();
+    setTimeout(function () { var n = els.fiche.querySelector('[data-cv="' + d + '"]'); if (n) n.focus({ preventScroll: true }); }, 60);
+  });
   var pcT = null;
   function onPhotosChanged() {
     clearTimeout(pcT);
@@ -1448,7 +1528,7 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
       '<h2 id="f-name">' + esc(p.n) + '</h2><p class="f-en">' + esc(p.e) + ' en anglais · Pokémon ' + esc(p.g) + '</p>' +
       '<div class="f-tags">' + tags + '</div><span class="f-mark" aria-hidden="true">' + p.i + '</span></div>';
 
-    var b = tabsHTML() + '<div class="f-body" id="fp-evo" role="tabpanel" aria-labelledby="ft-evo"' + (S.ftab !== 'evo' ? ' hidden' : '') + '>' + photoSection(p);
+    var b = tabsHTML() + '<div class="f-body" id="fp-evo" role="tabpanel" aria-labelledby="ft-evo"' + (S.ftab !== 'evo' ? ' hidden' : '') + '>' + cardSection(p) + photoSection(p);
     b += '<section class="f-sec"><h3>Stade</h3><div class="f-stage">' + pips(p.s) + STAGE[p.s] + '</div><p class="f-note">' + esc(stageNote(p)) + '</p></section>';
     b += guideSection(p);
 
@@ -1557,7 +1637,7 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
     if (key === 'line') return Object.keys(LINE).map(function (k) { return [k, LINE[k]]; });
     if (key === 'cat') return Object.keys(CAT).map(function (k) { return [k, CAT[k]]; });
     if (key === 'type') return Object.keys(TYPES).map(function (k) { return [k, TYPES[k]]; });
-    if (key === 'photo') return [['avec', 'Avec image'], ['sans', 'Sans image']];
+    if (key === 'photo') return [['avec', 'Avec mon image'], ['sans', 'Sans mon image']];
   }
   function buildFilters() {
     document.querySelectorAll('.filters .chips').forEach(function (box) {
@@ -1806,8 +1886,11 @@ table.mvt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:360px}
       function () { toast('Import impossible : choisis un fichier exporté par ce Pokédex.'); });
   });
 
+  $('#s-cards').checked = CARD.on;
+  $('#s-cards').addEventListener('change', function () { CARD.on = this.checked; store.set('cartes', CARD.on); if (CARD.on && !CARD.map) loadCards(); onPhotosChanged(); });
+
   // ------- démarrage
-  buildFilters(); syncSettings(); initCaps();
+  buildFilters(); syncSettings(); initCaps(); setTimeout(loadCards, 0);
   S.L = layout(DATA, S.per, S.sec); S.PHYS = S.L; S.list = DATA;
   S.page = clamp(S.page, 0, S.L.pages.length - 1);
   syncFilterUI();
