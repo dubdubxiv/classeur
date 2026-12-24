@@ -110,7 +110,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 8</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 9</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -164,6 +164,7 @@ dialog::backdrop{background:#000b}
 <dialog id="dlg" aria-label="Fiche"></dialog>
 
 <style>
+.myp{display:none}.big:not(:has(img))+.myp{display:block}
 /* présentations : en-têtes collants, fiche, classeur, formulaire */
 :root{--cs:#2b1040}
 .nuit{--bg:#0d0c11;--box:#26252b;--box2:#34333b;--line:#46444f;--ink:#f6f5f8;--soft:#a3a0ad;--act:#5b9bff;--hot:#5b9bff;--on:#071326;--cs:#5b9bff;--up:#5fd08d;--down:#ff8b9a}
@@ -277,9 +278,29 @@ function get(p){
 }
 const CV=['#d8443b','#1c8f86','#d9762b','#3a6fd0','#b63d86','#4d8b3a','#34343f','#7a4fc4'],CN=['Rubis','Lagon','Mandarine','Océan','Framboise','Forêt','Nuit','Prune'];
 /* visuel officiel : français, puis anglais, puis nom seul */
-const im=(c,q='low',extra='')=>`<div class="im">${esc(c.name)}${/^https:\/\//.test(c.image||'')?`<img alt="" loading="lazy" src="${esc(c.image)}/${q}.webp">`:''}${extra}</div>`;
+/* chaîne d'images : TCGdex français, TCGdex anglais, TCGplayer, Scrydex, puis photo personnelle */
+const PH=new Map,XT=new Map;try{for(const [k,v] of JSON.parse(localStorage.getItem('xt1')||'[]'))XT.set(k,v)}catch{}
+const tcgp=x=>`https://tcgplayer-cdn.tcgplayer.com/product/${x}_in_1000x1000.jpg`;
+const scry=id=>{const n=id.lastIndexOf('-'),l=id.slice(n+1).replace(/^0+(?=\d)/,'');return`https://images.scrydex.com/pokemon/${id.slice(0,n).replace(/^(\D+)0+(?=\d)/,'$1').replace('.','pt')}-${encodeURIComponent(l)}/large`};
+const xid=c=>{for(const v of c.variants_detailed||[])if(v.thirdParty?.tcgplayer)return v.thirdParty.tcgplayer;for(const v of Object.values(c.pricing?.tcgplayer||{}))if(v?.productId)return v.productId;return null};
+const srcs=(c,q)=>{const o=[];if(/^https:\/\//.test(c.image||'')){o.push(c.image+'/'+q+'.webp');if(c.image.includes('/fr/'))o.push(c.image.replace('/fr/','/en/')+'/'+q+'.webp')}
+  if(c.id){const x=xid(c)||XT.get(c.id);if(x)o.push(tcgp(x));o.push(scry(c.id));if(PH.has(c.id))o.push(PH.get(c.id))}return o};
+const im=(c,q='low',extra='')=>{const l=srcs(c,q);return`<div class="im">${esc(c.name)}${l.length?`<img alt="" loading="lazy" data-cid="${esc(c.id||'')}" src="${esc(l[0])}" data-alt="${esc(l.slice(1).join('|'))}">`:''}${extra}</div>`};
+/* dernier recours pour les listes, qui n'ont pas le numéro TCGplayer : on lit la fiche, quatre à la fois */
+const LQ=[];let lrun=0;
+function lost(i){const id=i.dataset.cid;if(!id||XT.has(id)||i.dataset.deep)return i.remove();i.dataset.deep=1;i.style.visibility='hidden';LQ.push(i);while(lrun<4&&LQ.length)look()}
+async function look(){lrun++;for(let i;i=LQ.shift();){if(!i.isConnected)continue;const id=i.dataset.cid;
+    try{if(!XT.has(id)){XT.set(id,xid(await get('cards/'+encodeURIComponent(id))));try{localStorage.setItem('xt1',JSON.stringify([...XT].slice(-3000)))}catch{}}
+      const x=XT.get(id);if(x){i.onload=()=>i.style.visibility='';i.src=tcgp(x)}else i.remove()}catch{i.remove()}}lrun--}
+/* photo personnelle, gardée dans la base locale de l'iPhone */
+const idb=(m,f)=>new Promise((ok,ko)=>{const q=indexedDB.open('classeur-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onerror=()=>ko(q.error);q.onsuccess=()=>{const d=q.result,t=d.transaction('p',m),r=f(t.objectStore('p'));t.oncomplete=()=>{ok(r?.result);d.close()};t.onerror=()=>{ko(t.error);d.close()}}});
+async function photos(){try{const K=await idb('readonly',o=>o.getAllKeys()),W=await idb('readonly',o=>o.getAll());K.forEach((k,i)=>PH.set(k,W[i]));if(K.length)after()}catch{}}
+async function myPhoto(id,f){const u=URL.createObjectURL(f);try{const i=new Image;i.src=u;await i.decode();const w=i.naturalWidth,h=i.naturalHeight,k=Math.min(1,3000/Math.max(w,h)),a=document.createElement('canvas');a.width=w*k;a.height=h*k;a.getContext('2d').drawImage(i,0,0,a.width,a.height);
+    let o=locate(a,{x:0,y:0,w:a.width,h:a.height});const c=document.createElement('canvas');c.width=600;c.height=838;const g=c.getContext('2d');g.imageSmoothingQuality='high';
+    if(o)g.drawImage(o,0,0,600,838);else{const z=Math.max(600/a.width,838/a.height);g.drawImage(a,(600-a.width*z)/2,(838-a.height*z)/2,a.width*z,a.height*z)}
+    const d=c.toDataURL('image/jpeg',.82);await idb('readwrite',s=>s.put(d,id));PH.set(id,d)}finally{URL.revokeObjectURL(u)}}
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG')return;const a=(i.dataset.alt||'').split('|').filter(Boolean);
-  if(a.length){i.src=a.shift();i.dataset.alt=a.join('|')}else if(i.src.includes('/fr/'))i.src=i.src.replace('/fr/','/en/');else i.remove()},true);
+  if(a.length){i.src=a.shift();i.dataset.alt=a.join('|')}else if(i.dataset.cid!=null)lost(i);else i.remove()},true);
 /* logo français, puis anglais, puis symbole, puis initiales */
 const ini=n=>String(n||'?').split(/[\s:'’&-]+/).filter(w=>w.length>2||/\d/.test(w)).slice(0,3).map(w=>/^\d/.test(w)?w:w[0].toUpperCase()).join('')||String(n||'?').slice(0,3);
 const logo=x=>{const l=(x.imgs||[]).filter(u=>/^https:\/\//.test(u));return`<span class="lg" style="--cv:${CV[[...String(x.id)].reduce((t,c)=>t+c.charCodeAt(0),0)%6]}"><b>${esc(ini(x.name))}</b>${l.length?`<img alt="" loading="lazy" src="${esc(l[0])}" data-alt="${esc(l.slice(1).join('|'))}">`:''}</span>`};
@@ -426,7 +447,7 @@ async function sheet(id,k){
     const sel=(i,l,a,x)=>`<select id="${i}" aria-label="${l}">${a.map(e=>`<option${e===x?' selected':''}>${e}</option>`).join('')}</select>`,ET=['Mint','Near Mint','Excellent','Good','Played','Poor'];
     dlg.style.setProperty('--ty',tint(c));
     pane2(esc(c.name),`<button class="rnd" id="flag" aria-label="Changer la langue du visuel">${eng?'<b>EN</b>':'<svg viewBox="0 0 30 21" width="30" style="border-radius:4px"><path fill="#2039a0" d="M0 0h10v21H0z"/><path fill="#fff" d="M10 0h10v21H10z"/><path fill="#e8434b" d="M20 0h10v21H20z"/></svg>'}</button>`,'',
-`<div class="big">${im(eng?{...c,image:c.image?.replace('/fr/','/en/')}:c,'high')}</div>
+`<div class="big">${im(eng?{...c,image:c.image?.replace('/fr/','/en/')}:c,'high')}</div><button class="btn myp" id="myp">Aucun visuel trouvé : utiliser ma photo</button>
 ${sid?`<button class="setp" data-goset="${esc(sid)}">${logo(sx||{id:sid,name:c.set?.name||own?.set})}<strong>${esc(sx?.name||c.set?.name||own?.set)}<span class="soft sm">${owned(sid)} / ${off||sd?.cards?.length||'–'} possédées</span></strong></button>`:''}
 <h3>Variantes et gradation</h3>
 <div class="chips">${vs.map(x=>`<button data-v="${x}" aria-pressed="${x===v}">${V[x]||x}</button>`).join('')}<button id="gr" aria-pressed="${gr}" style="margin-left:auto">Gradée</button></div>
@@ -452,6 +473,7 @@ ${p==null?'':`<div class="stat"><div><b>${eur(z.low)}</b>Prix bas</div><div><b>$
     if($('ep'))$('ep').onchange=e=>{const n=parseFloat(e.target.value.replace(/\s/g,'').replace(',','.'));E().p=n>=0?n:null;commit();paint()};
     on('[data-del]',b=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Appuie encore pour confirmer';return}const o=E();S.cards=S.cards.filter(x=>x!==o);S.books.forEach(b=>b.k=b.k.filter(x=>x!==o.k));ed=null;commit();paint()});
     on('#pre',async b=>{b.disabled=true;mem.delete('cards/'+encodeURIComponent(id));try{const n=await card(id);if(asked!==id)return;c=n;for(const o of S.cards)if(o.id===id&&!o.g){const z=quote(c,o.v);if(z.p!=null){o.p=z.p;o.a30=z.a30??null;rec(o)}}snap();save();after();paint();toast('Cote actualisée')}catch{b.disabled=false;toast('Pas de connexion')}});
+    on('#myp',()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{if(!f.files[0])return;try{await myPhoto(id,f.files[0]);after();if(asked===id)paint();toast('Photo enregistrée')}catch{toast('Photo illisible')}};f.click()});
     on('[data-add]',()=>{const n=parseFloat(gp.replace(/\s/g,'').replace(',','.')),g=gr?{s:gs,n:gn,p:n>=0?n:null}:null;add(c,v,1,etat,g);bump(1);after();paint();party(c,g?g.p:quote(c,v).p)});
     on('#bkb',()=>{if(!mine.length)return toast('Ajoute d’abord la carte à ta collection');bk=!bk;paint()});
     on('[data-nb]',()=>bookForm(null,(raw||mine[0]).k));
@@ -859,7 +881,7 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
     if(!S.hist.length&&Array.isArray(o.hist))S.hist=o.hist.filter(h=>typeof h?.v==='number');touch();snap();save();dlg.close();go('col');toast(n+' cartes importées')}catch{toast('Ce fichier n\'est pas une sauvegarde valide')}};
 
 function theme(){document.documentElement.classList.toggle('nuit',S.th==='nuit')}
-theme();go('col');refresh(false);
+theme();go('col');photos();refresh(false);
 }
 </script>
 </body>
