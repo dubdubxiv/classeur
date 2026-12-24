@@ -111,7 +111,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 17</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 18</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -168,6 +168,30 @@ dialog::backdrop{background:#000b}
 .sh a{color:var(--act);font-weight:600}
 </style>
 <dialog id="dlg" aria-label="Fiche"></dialog>
+<dialog id="v3" aria-label="Carte en 3D">
+<div id="v3s" tabindex="0" role="img"><div id="v3z"><div id="v3c"></div></div></div>
+<button class="rnd" id="v3x" aria-label="Fermer la vue 3D"><svg class="i"><use href="#x"/></svg></button>
+<p id="v3h">Glisse pour tourner, pince pour zoomer</p>
+<div id="v3b"><button class="btn" id="v3f">Retourner</button><button class="btn" id="v3g" aria-pressed="false">Incliner l’iPhone</button><button class="btn" id="v3r">Recentrer</button></div>
+</dialog>
+<style>
+.b3{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;background:#1a0b2ae0;color:#fff;font-weight:650;font-size:15px;white-space:nowrap}.b3 svg{width:20px;height:20px}
+.big{position:relative;cursor:pointer}.big:not(:has(img)) .b3{display:none}
+#v3{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;overflow:hidden;background:radial-gradient(circle at 50% 42%,var(--ty,#4b2d67),#0d0616 75%)!important}
+#v3s{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none;cursor:grab}
+#v3z{position:absolute;left:50%;top:46%;width:0;height:0;perspective:1100px;perspective-origin:0 0}
+#v3c{--w:min(74vw,calc((100dvh - 270px)*.7),420px);position:absolute;width:var(--w);aspect-ratio:63/88;left:calc(var(--w)/-2);top:calc(var(--w)*-.6984);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}
+#v3c>*{position:absolute;inset:0;border-radius:4.5%/3.3%;overflow:hidden}
+#v3c .ed{background:#d9d4e2}
+#v3c img,#v3c svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+#v3c .fo,#v3c .gl{position:absolute;inset:0;pointer-events:none}
+#v3c .fo{mix-blend-mode:color-dodge;background:repeating-linear-gradient(112deg,#ff5d5d88 0 4%,#ffcf3f88 8%,#3fdcc688 13%,#6d8bff88 18%,#c86dff88 23%,#ff5d5d88 27%);background-size:300% 300%}
+#v3c .fo.art{clip-path:polygon(8% 10.500%,92% 10.500%,92% 47%,8% 47%)}
+#v3c .fo.rev{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,8% 10.500%,92% 10.500%,92% 47%,8% 47%,8% 10.500%)}
+#v3x{position:absolute;right:16px;top:calc(var(--t) + 14px);background:#1a0b2ad9;z-index:2}
+#v3h{position:absolute;left:16px;right:80px;top:calc(var(--t) + 26px);margin:0;color:#fff;text-shadow:0 1px 4px #000;font-size:15px;pointer-events:none}
+#v3b{position:absolute;left:12px;right:12px;bottom:calc(var(--b) + 16px);display:flex;gap:8px;justify-content:center}#v3b .btn{flex:0 1 150px;padding:0 6px;font-size:15px;background:#2b1d3ce6;color:#fff}#v3b .btn[aria-pressed=true]{background:var(--act);color:var(--on)}
+</style>
 
 <style>
 .myp{display:none}.big:not(:has(img))+.myp{display:block}
@@ -277,6 +301,7 @@ nav [data-go=add]:not([aria-current]) svg{background:var(--hot);color:#fff;borde
 <symbol id="c" viewBox="0 0 24 24"><path d="m5 13 4.500 4.500L19 7"/></symbol>
 <symbol id="m" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></symbol>
 <symbol id="p" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 3 8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 <symbol id="g" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.500"/><path d="m4 18 5-5 4 4 3-3 4 4"/></symbol>
 <symbol id="f" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></symbol>
@@ -487,7 +512,7 @@ async function sheet(id,k){
     const sel=(i,l,a,x)=>`<select id="${i}" aria-label="${l}">${a.map(e=>`<option${e===x?' selected':''}>${e}</option>`).join('')}</select>`,ET=['Mint','Near Mint','Excellent','Good','Played','Poor'];
     dlg.style.setProperty('--ty',tint(c));
     pane2(esc(c.name),`<button class="rnd" id="flag" aria-label="Changer la langue du visuel">${eng?'<b>EN</b>':'<svg viewBox="0 0 30 21" width="30" style="border-radius:4px"><path fill="#2039a0" d="M0 0h10v21H0z"/><path fill="#fff" d="M10 0h10v21H10z"/><path fill="#e8434b" d="M20 0h10v21H20z"/></svg>'}</button>`,'',
-`<div class="big">${im(eng?{...c,image:c.image?.replace('/fr/','/en/')}:c,'high')}</div><button class="btn myp" id="myp">Aucun visuel trouvé : utiliser ma photo</button>
+`<div class="big">${im(eng?{...c,image:c.image?.replace('/fr/','/en/')}:c,'high')}<button class="b3" id="b3"><svg class="i"><use href="#cube"/></svg>Voir en 3D</button></div><button class="btn myp" id="myp">Aucun visuel trouvé : utiliser ma photo</button>
 ${sid?`<button class="setp" data-goset="${esc(sid)}">${logo(sx||{id:sid,name:c.set?.name||own?.set})}<strong>${esc(sx?.name||c.set?.name||own?.set)}<span class="soft sm">${owned(sid)} / ${off||sd?.cards?.length||'–'} possédées</span></strong></button>`:''}
 <h3>Variantes et gradation</h3>
 <div class="chips">${vs.map(x=>`<button data-v="${x}" aria-pressed="${x===v}">${V[x]||x}</button>`).join('')}<button id="gr" aria-pressed="${gr}" style="margin-left:auto">Gradée</button></div>
@@ -513,6 +538,7 @@ ${p==null?'':`<div class="stat"><div><b>${eur(z.low)}</b>Prix bas</div><div><b>$
     if($('ep'))$('ep').onchange=e=>{const n=parseFloat(e.target.value.replace(/\s/g,'').replace(',','.'));E().p=n>=0?n:null;commit();paint()};
     on('[data-del]',b=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Appuie encore pour confirmer';return}const o=E();S.cards=S.cards.filter(x=>x!==o);S.books.forEach(b=>b.k=b.k.filter(x=>x!==o.k));ed=null;commit();paint()});
     on('#pre',async b=>{b.disabled=true;mem.delete('cards/'+encodeURIComponent(id));try{const n=await card(id);if(asked!==id)return;c=n;for(const o of S.cards)if(o.id===id&&!o.g){const z=quote(c,o.v);if(z.p!=null){o.p=z.p;o.a30=z.a30??null;o.a7=z.a7??null;o.a1=z.a1??null;rec(o)}}snap();save();after();paint();toast('Cote actualisée')}catch{b.disabled=false;toast('Pas de connexion')}});
+    {const B=dlg.querySelector('.big');let q=[0,0];B.addEventListener('pointerdown',e=>q=[e.clientX,e.clientY]);B.onclick=e=>{const g=B.querySelector('img');if(g&&(e.detail===0||Math.hypot(e.clientX-q[0],e.clientY-q[1])<10))view3d(g,c,v)}}
     on('#myp',()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{if(!f.files[0])return;try{await myPhoto(id,f.files[0]);after();if(asked===id)paint();toast('Photo enregistrée')}catch{toast('Photo illisible')}};f.click()});
     on('[data-add]',()=>{const n=parseFloat(gp.replace(/\s/g,'').replace(',','.')),g=gr?{s:gs,n:gn,p:n>=0?n:null}:null;add(c,v,1,etat,g);bump(1);after();paint();party(c,g?g.p:quote(c,v).p)});
     on('#rq',()=>{const y=dlg.scrollTop;raretes(c.rarity,()=>{asked=id;paint();dlg.scrollTop=y})});
@@ -523,6 +549,70 @@ ${p==null?'':`<div class="stat"><div><b>${eur(z.low)}</b>Prix bas</div><div><b>$
   paint();
 }
 function after(){tab==='col'?col():tab==='liv'?livres():tab==='val'?valeur():tab==='dec'&&setId&&openSet(setId)}
+
+/* ---------- carte en 3D ---------- */
+/* dos dessiné pour l'app : ce n'est pas le dos officiel */
+const BACK='<svg viewBox="0 0 63 88"><defs><linearGradient id="bk3" x2="1" y2="1"><stop stop-color="#6b3fa0"/><stop offset="1" stop-color="#1f7f86"/></linearGradient></defs><path fill="#ffcf3f" d="M0 0h63v88H0z"/><rect x="3" y="3" width="57" height="82" rx="3" fill="url(#bk3)"/><g fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".6">'+Array.from({length:9},(_,i)=>`<path d="M31.500 ${44-6-i*4.200} ${31.5+4+i*2.8} 44 31.500 ${44+6+i*4.200} ${31.5-4-i*2.8} 44z"/>`).join('')+'</g><path fill="#ffcf3f" d="m31.500 33 2.800 8.200L42.500 44l-8.200 2.800-2.800 8.200-2.800-8.200L20.500 44l8.200-2.800z"/></svg>';
+const v3=$('v3'),R3={y:0,p:0,vy:0,vp:0,z:1,x:0,t:0,go:null,raf:0,gy:0,gp:0,g0:null,on:false};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+/* reflets : dessin entier, illustration seule, ou tout sauf l'illustration (reverse) */
+const foilOf=(c,v)=>{const k=norm(c.rarity),base=!k||/^(commune|peu commune|rare|holo rare|rare holo|sans rarete|aucune|promo|common|uncommon|none)$/.test(k);return v==='reverse'?'rev':!base?'full':v==='holo'?'art':''};
+function draw3(){
+  const y=R3.y+R3.gy,p=Math.max(-80,Math.min(80,R3.p+R3.gp)),D=Math.PI/180,C=$('v3c'),front=Math.cos(y*D)*Math.cos(p*D)>=0;
+  $('v3z').style.transform=`translate(${R3.x}px,${R3.t}px) scale(${R3.z})`;
+  C.style.transform=`rotateX(${p}deg) rotateY(${y}deg)`;
+  C.querySelector('.fa').style.visibility=front?'visible':'hidden';C.querySelector('.ba').style.visibility=front?'hidden':'visible';
+  const sx=Math.sin(y*D),sp=Math.sin(p*D),s=Math.min(1,Math.hypot(sx,sp)*1.8);
+  C.querySelectorAll('.gl').forEach((g,i)=>g.style.background=`radial-gradient(circle at ${50-(i?-1:1)*sx*120}% ${35+sp*120}%,rgba(255,255,255,${.1+.28*s}),transparent 55%),rgba(0,0,0,${.38*(1-Math.abs(Math.cos(y*D)*Math.cos(p*D)))})`);
+  const f=C.querySelector('.fo');if(f){f.style.backgroundPosition=`${50+sx*75}% ${50+sp*75}%`;f.style.opacity=.16+.5*s}
+}
+function loop3(){
+  R3.raf=0;if(!v3.open)return;let m=false;
+  if(R3.go!==null){const d=R3.go-R3.y;R3.y+=d*.16;R3.p*=.84;if(R3.home){R3.z+=(1-R3.z)*.16;R3.x*=.84;R3.t*=.84}m=true;
+    if(Math.abs(d)<.2&&Math.abs(R3.p)<.2&&(!R3.home||Math.abs(R3.z-1)+Math.abs(R3.x)+Math.abs(R3.t)<.3)){R3.y=R3.go;R3.p=0;if(R3.home){R3.z=1;R3.x=R3.t=0}R3.go=null;R3.home=false}}
+  else if(!P3.size&&Math.abs(R3.vy)+Math.abs(R3.vp)>.04){R3.y+=R3.vy;R3.p=Math.max(-80,Math.min(80,R3.p+R3.vp));R3.vy*=.95;R3.vp*=.92;m=true}
+  draw3();if(m)kick3();
+}
+const kick3=()=>{R3.raf||=requestAnimationFrame(loop3)};
+const turn3=(to,home)=>{R3.vy=R3.vp=0;if(calm.matches){R3.y=to;R3.p=0;if(home){R3.z=1;R3.x=R3.t=0}}else{R3.go=to;R3.home=!!home}kick3()};
+const flip3=()=>{const a=Math.round((R3.go??R3.y)/180);turn3((a+1)*180)};
+function view3d(img,c,v){
+  const f=foilOf(c,v);
+  $('v3c').innerHTML='<div class="ba" style="transform:translateZ(-2px) rotateY(180deg)">'+BACK+'<i class="gl"></i></div>'+[-1.5,-1,-.5,0,.5,1,1.5].map(z=>`<div class="ed" style="transform:translateZ(${z}px)"></div>`).join('')+`<div class="fa" style="transform:translateZ(2px)"><img alt="">${f?`<i class="fo ${f}"></i>`:''}<i class="gl"></i></div>`;
+  $('v3c').querySelector('img').src=img.currentSrc||img.src;
+  $('v3s').setAttribute('aria-label',c.name+', carte en 3D. Flèches pour tourner, Entrée pour retourner.');
+  v3.style.setProperty('--ty',tint(c));P3.clear();Object.assign(R3,{y:calm.matches?0:-55,p:calm.matches?0:12,vy:0,vp:0,z:1,x:0,t:0,go:null,home:false});gyro3(false);
+  $('v3h').hidden=false;$('v3g').hidden=!('DeviceOrientationEvent'in window)||!matchMedia('(pointer:coarse)').matches;v3.showModal();draw3();turn3(0);
+}
+/* doigts : un pour tourner, deux pour zoomer et déplacer */
+const P3=new Map,st3=$('v3s');let tap3=0,mv3=0,lt3=0;
+const mid3=()=>{const[a,b]=[...P3.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+const zoom3=(z,x,y)=>{const q=st3.getBoundingClientRect(),ox=x-q.left-q.width*.5,oy=y-q.top-q.height*.46,n=Math.max(.6,Math.min(3.5,z)),k=n/R3.z;R3.x=ox-(ox-R3.x)*k;R3.t=oy-(oy-R3.t)*k;R3.z=n};
+st3.addEventListener('pointerdown',e=>{try{st3.setPointerCapture(e.pointerId)}catch{}if(!P3.size)mv3=0;else mv3=99;P3.set(e.pointerId,{x:e.clientX,y:e.clientY});R3.vy=R3.vp=0;R3.go=null;R3.home=false});
+st3.addEventListener('pointermove',e=>{
+  const o=P3.get(e.pointerId);if(!o)return;const dx=e.clientX-o.x,dy=e.clientY-o.y;
+  if(P3.size===1){const w=$('v3c').offsetWidth||280,k=130/w;R3.y+=dx*k;R3.p=Math.max(-80,Math.min(80,R3.p-dy*k));R3.vy=R3.vy*.4+dx*k*.6;R3.vp=R3.vp*.4-dy*k*.6;lt3=e.timeStamp;mv3+=Math.abs(dx)+Math.abs(dy);if(mv3>30)$('v3h').hidden=true;o.x=e.clientX;o.y=e.clientY}
+  else if(P3.size===2){const a=mid3();o.x=e.clientX;o.y=e.clientY;const b=mid3();R3.x+=b.x-a.x;R3.t+=b.y-a.y;zoom3(R3.z*b.d/a.d,b.x,b.y)}
+  kick3()});
+for(const t of['pointerup','pointercancel'])st3.addEventListener(t,e=>{
+  if(!P3.delete(e.pointerId))return;if(P3.size){R3.vy=R3.vp=0;return}
+  if(calm.matches||e.timeStamp-lt3>80||mv3>=99&&!R3.vy)R3.vy=R3.vp=0;
+  if(t==='pointerup'&&mv3<8){R3.vy=R3.vp=0;if(e.timeStamp-tap3<320){tap3=0;flip3()}else tap3=e.timeStamp}
+  kick3()});
+st3.addEventListener('wheel',e=>{e.preventDefault();zoom3(R3.z*Math.exp(-e.deltaY*.002),e.clientX,e.clientY);kick3()},{passive:false});
+st3.addEventListener('keydown',e=>{const a={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,15],ArrowDown:[0,-15]}[e.key];if(a){R3.go=null;R3.y+=a[0];R3.p=Math.max(-80,Math.min(80,R3.p+a[1]))}else if(e.key==='Enter')flip3();else return;e.preventDefault();kick3()});
+/* inclinaison du téléphone, calculée depuis la gravité pour éviter les sauts à la verticale */
+function tilt3(e){
+  if(e.beta==null||e.gamma==null)return;const D=Math.PI/180,b=e.beta*D,g=e.gamma*D,A=(x,l)=>Math.max(-l,Math.min(l,x));
+  const r=Math.asin(Math.cos(b)*Math.sin(g))/D,p=Math.atan2(Math.sin(b),Math.cos(b)*Math.cos(g))/D;R3.g0||=[r,p];const w=x=>((x+540)%360)-180;
+  R3.gy+=(A((r-R3.g0[0])*1.4,50)-R3.gy)*.25;R3.gp+=(A(-w(p-R3.g0[1])*1.4,50)-R3.gp)*.25;R3.seen=true;kick3()}
+function gyro3(on){R3.on=on;R3.g0=null;R3.gy=R3.gp=0;R3.seen=false;removeEventListener('deviceorientation',tilt3);if(on)addEventListener('deviceorientation',tilt3);$('v3g').setAttribute('aria-pressed',on);kick3()}
+const say3=t=>{$('v3h').textContent=t;$('v3h').hidden=false};
+$('v3g').onclick=async()=>{if(R3.on)return gyro3(false);
+  try{if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')return say3('Accès aux mouvements refusé. Ferme et rouvre l’app pour réessayer.')}catch{return say3('Capteur de mouvement indisponible')}
+  if(!v3.open)return;gyro3(true);setTimeout(()=>{if(R3.on&&!R3.seen){gyro3(false);say3('Capteur de mouvement indisponible')}},1500)};
+$('v3f').onclick=flip3;$('v3r').onclick=()=>{if(R3.on)R3.g0=null;turn3(Math.round(R3.y/360)*360,true)};
+$('v3x').onclick=()=>v3.close();v3.addEventListener('close',()=>{gyro3(false);P3.clear()});
 
 /* ---------- livres ---------- */
 /* emblèmes originaux, tracés sur 48 × 48 */
