@@ -93,6 +93,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <section class="view" id="v-dec" hidden>
 <div class="head"><button class="rnd" id="dback" aria-label="Retour aux extensions" hidden><svg class="i"><use href="#b"/></svg></button><h1 id="dtitle" style="grid-column:2">Découvrir</h1></div>
 <input id="dq" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans toutes les cartes">
+<button class="btn rbtn" data-rar><span class="ry"><svg viewBox="0 0 24 24"><path d="M12 1.800 15.100 8.600 22.500 9.400 17 14.400 18.500 21.700 12 18 5.500 21.700 7 14.400 1.500 9.400 8.900 8.600z" fill="#d99a00"/></svg></span>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button>
 <div id="dhome"><h2 id="fh"></h2><div id="flow"></div><div id="fl"><strong></strong><span class="p"></span></div><div id="series" style="margin-top:20px"><p class="soft">Chargement des extensions…</p></div></div>
 <div id="dres" hidden><p class="soft" id="dinfo"></p><div class="grid" id="dgrid"></div></div>
 </section>
@@ -110,7 +111,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 16 (identique à la 14)</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 17</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -181,6 +182,11 @@ dialog::backdrop{background:#000b}
 .lgd{display:grid;grid-template-columns:12px minmax(0,1fr) auto 62px;gap:10px;align-items:center;text-align:start;min-height:36px;width:100%}.lgd i{width:12px;height:12px;border-radius:50%}.lgd b{text-align:end}
 .vbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;min-height:190px}.vbar>div{display:grid;justify-items:center;gap:6px}.vbar i{width:100%;max-width:56px;background:var(--act);border-radius:8px 8px 0 0}.vbar span{font-size:13px;white-space:nowrap;letter-spacing:-.03em}
 #call{width:100%;margin-top:18px}#cgrid{margin-bottom:22px}#call:not([hidden]){margin:0 0 22px}
+.rbtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;text-align:start}.rbtn svg.i{margin-left:auto;width:20px}
+.ry{display:inline-flex;align-items:center;justify-content:center;gap:1px;background:#fff;color:#17151c;border-radius:9px;padding:5px 7px;min-width:34px;font-size:14px}.ry svg{width:20px;height:20px;flex:none}
+.rl{background:#ffffff14;border:1px solid #fff2;border-radius:22px;padding:4px 14px}.ri{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-top:1px solid #fff2}.rl>div:first-child{border-top:0}.ri strong,.ri .sm,.rn strong,.rn .sm{display:block}.ri .ry{height:36px}.rn{padding:12px 0;border-top:1px solid #fff2}
+.ri.on{margin:0 -10px;padding:12px 10px;border-radius:16px;border-color:transparent;box-shadow:inset 0 0 0 2px var(--act)}.ri em{font-style:normal;font-weight:700;font-size:13px;color:var(--act)}
+#rq{display:flex;align-items:center;gap:8px;font-weight:650;margin:-8px 0}#rq .ry{padding:3px 5px;min-width:0}#rq .ry svg{width:15px;height:15px}#rq svg.i{width:16px;color:var(--soft)}
 /* présentations : en-têtes collants, fiche, classeur, formulaire */
 :root{--cs:#2b1040}
 .nuit{--bg:#0d0c11;--box:#26252b;--box2:#34333b;--line:#46444f;--ink:#f6f5f8;--soft:#a3a0ad;--act:#5b9bff;--hot:#5b9bff;--on:#071326;--cs:#5b9bff;--up:#5fd08d;--down:#ff8b9a}
@@ -495,7 +501,7 @@ ${p==null?'':`<div class="stat"><div><b>${eur(z.low)}</b>Prix bas</div><div><b>$
 <p class="soft sm">Tendance Cardmarket${z.d?' · '+new Date(z.d).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}):''} · toutes langues et tous états</p></div>
 <a class="lk" target="_blank" rel="noopener" href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(c.name.replace(/[-‑]ex$/i,' ex'))}">Voir les offres sur Cardmarket</a>
 <a class="lk" target="_blank" rel="noopener" href="https://www.ebay.fr/sch/i.html?_nkw=${encodeURIComponent('Pokémon '+c.name.replace(/‑/g,'-')+' '+c.localId+(off?'/'+off:''))}">Voir les annonces sur eBay</a>
-<h3>Détails</h3><dl>${cap.map(([k,x])=>`<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>`,
+<h3>Détails</h3><dl>${cap.map(([k,x])=>`<div><dt>${k}</dt><dd>${k==='Rareté'?`<button id="rq">${rfind(x)?`<span class="ry">${rfind(x)[2]}</span>`:''}${esc(x)}<svg class="i"><use href="#n"/></svg></button>`:esc(x)}</dd></div>`).join('')}</dl>`,
 `${bk?`<div class="bks">${S.books.map(b=>`<button data-bk="${esc(b.id)}" style="--cv:${cover(b)}" aria-pressed="${mine.some(o=>b.k.includes(o.k))}">${esc(b.n)}</button>`).join('')}<button data-nb>+ Nouveau livre</button></div>`:''}<div class="fr"><button class="btn go" data-add>${mine.length?'Ajouter un exemplaire':'Ajouter à ma collection'}</button><button class="btn" id="bkb" aria-label="Ranger dans un livre" aria-expanded="${bk}"><svg class="i"><use href="#m"/></svg></button></div>`);
     dlg.scrollTop=y;
     const on=(q,f)=>dlg.querySelectorAll(q).forEach(b=>b.onclick=()=>f(b)),E=()=>S.cards.find(x=>x.k===ed);
@@ -509,6 +515,7 @@ ${p==null?'':`<div class="stat"><div><b>${eur(z.low)}</b>Prix bas</div><div><b>$
     on('#pre',async b=>{b.disabled=true;mem.delete('cards/'+encodeURIComponent(id));try{const n=await card(id);if(asked!==id)return;c=n;for(const o of S.cards)if(o.id===id&&!o.g){const z=quote(c,o.v);if(z.p!=null){o.p=z.p;o.a30=z.a30??null;o.a7=z.a7??null;o.a1=z.a1??null;rec(o)}}snap();save();after();paint();toast('Cote actualisée')}catch{b.disabled=false;toast('Pas de connexion')}});
     on('#myp',()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{if(!f.files[0])return;try{await myPhoto(id,f.files[0]);after();if(asked===id)paint();toast('Photo enregistrée')}catch{toast('Photo illisible')}};f.click()});
     on('[data-add]',()=>{const n=parseFloat(gp.replace(/\s/g,'').replace(',','.')),g=gr?{s:gs,n:gn,p:n>=0?n:null}:null;add(c,v,1,etat,g);bump(1);after();paint();party(c,g?g.p:quote(c,v).p)});
+    on('#rq',()=>{const y=dlg.scrollTop;raretes(c.rarity,()=>{asked=id;paint();dlg.scrollTop=y})});
     on('#bkb',()=>{if(!mine.length)return toast('Ajoute d’abord la carte à ta collection');bk=!bk;paint()});
     on('[data-nb]',()=>bookForm(null,(raw||mine[0]).k));
     on('[data-bk]',b=>{const B=S.books.find(x=>x.id===b.dataset.bk),in_=mine.filter(o=>B.k.includes(o.k));if(in_.length)B.k=B.k.filter(k=>!in_.some(o=>o.k===k));else B.k.push((raw||mine[0]).k);commit();toast(in_.length?'Retirée de '+B.n:'Rangée dans '+B.n);paint()});
@@ -592,6 +599,43 @@ ${tot>0?`<h2>Valeur par extension</h2><div class="vb"><svg class="don" viewBox="
 <h2>Concentration de la valeur</h2><div class="vb"><span class="soft">${pl(half,'carte')} · ${Math.round(cum[half-1]/tot*100)} % de la valeur</span><svg class="pc" viewBox="0 0 340 164" role="img" aria-label="Part de la valeur selon le nombre de cartes">${[0,.5,1].map(v=>`<path d="M44 ${Y(v)}H332" stroke="#fff3"/><text x="38" y="${Y(v)+4}" text-anchor="end">${v*100} %</text>`).join('')}<path d="${ln}V${Y(0)}H44Z" fill="var(--act)" opacity=".16"/><path d="${ln}" fill="none" stroke="var(--act)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(half)}" cy="${Y(cum[half-1]/tot)}" r="5.500" fill="var(--act)" stroke="var(--box)" stroke-width="2"/>${tk.map((t,i)=>`<text x="${X(t)}" y="160" text-anchor="${i?(t===u.length?'end':'middle'):'start'}">${t}</text>`).join('')}</svg><p class="soft sm">Cartes classées de la plus chère à la moins chère.</p></div>`:''}`;
   $('vbody').querySelectorAll('[data-vr]').forEach(b=>b.onclick=()=>{vrg=+b.dataset.vr;const y=scrollY;valeur();scrollTo(0,y)});
 }
+
+/* ---------- aide-mémoire des raretés ---------- */
+const STAR='M12 1.800 15.100 8.600 22.500 9.400 17 14.400 18.500 21.700 12 18 5.500 21.700 7 14.400 1.500 9.400 8.900 8.600z',sy=(f,o='')=>`<svg viewBox="0 0 24 24"><path d="${STAR}" ${o?`fill="none" stroke="${o}" stroke-width="2"`:`fill="${f}"`} stroke-linejoin="round"/></svg>`,
+  OR='#d99a00',AR='#9aa3b2',NO='#17151c';
+const RAR=[
+['Les plus courantes',[
+ ['commune','Commune','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#17151c"/></svg>','Un rond noir.'],
+ ['peu commune','Peu commune','<svg viewBox="0 0 24 24"><path d="M12 2.500 21.500 12 12 21.500 2.500 12z" fill="#17151c"/></svg>','Un losange noir.'],
+ ['rare','Rare',sy(NO),'Une étoile noire.'],
+ ['double rare','Double rare',sy(NO)+sy(NO),'Deux étoiles noires. Les Pokémon-ex classiques.'],
+ ['promo','Promo','<svg viewBox="0 0 24 24"><path d="'+STAR+'" fill="#17151c"/><path d="M1 10.500h22v5H1z" fill="#fff"/><text x="12" y="14.800" font-size="5.500" font-weight="800" text-anchor="middle" fill="#17151c">PROMO</text></svg>','Une étoile noire barrée « PROMO », sans total après le numéro.']]],
+['Les plus recherchées',[
+ ['ultra rare','Ultra rare',sy(AR)+sy(AR),'Deux étoiles argentées. Pokémon-ex et Dresseurs pleine carte.'],
+ ['illustration rare','Illustration rare',sy(OR),'Une étoile dorée. Un Pokémon dans son décor, sur toute la carte.'],
+ ['illustration speciale rare','Illustration spéciale rare',sy(OR)+sy(OR),'Deux étoiles dorées. Grande illustration d’un Pokémon-ex ou d’un Supporter.'],
+ ['hyper rare','Hyper rare',sy(OR)+sy(OR)+sy(OR),'Trois étoiles dorées. Carte toute dorée, bloc Écarlate et Violet seulement.'],
+ ['mega hyper rare','Méga Hyper Rare','<svg viewBox="0 0 24 24"><path d="M12 1.500C13 8 16 11 22.500 12 16 13 13 16 12 22.500 11 16 8 13 1.500 12 8 11 11 8 12 1.500z" fill="#f0b400" stroke="#17151c" stroke-width="1.800" stroke-linejoin="round"/></svg>','Une étoile dorée à quatre branches, bordée de noir. Remplace l’Hyper rare depuis le bloc Méga-Évolution.']]],
+['Les cas particuliers',[
+ ['high tech rare','HIGH-TECH rare',sy('#e0358f'),'Une étoile rose. Dresseur ou Énergie très puissant, un seul par deck.'],
+ ['shiny rare','Chromatique rare',sy('',OR),'Le contour d’une étoile dorée. Pokémon chromatique, Destinées de Paldea.'],
+ ['chromatique ultra rare','Chromatique ultra rare',sy('',OR)+sy('',OR),'Le contour de deux étoiles dorées. Pokémon-ex chromatique.'],
+ ['rare noir blanc','Rare Noir Blanc',sy(NO)+sy('',NO),'Une étoile noire et une blanche. Foudre Noire et Flamme Blanche seulement.'],
+ ['mega attack rare','Méga Attaque Rare',sy('#f08fb4')+sy('#7cc99a'),'Une étoile rose et une verte. Le nom de l’attaque est écrit en grand.'],
+ ['futuristic rare','Rare futuriste',sy('#8a4fd0'),'Une grande étoile violette ou verte. Deux cartes du 30ᵉ Anniversaire.'],
+ ['pikachu rare','Rare Pikachu','<b>01/30</b>','Un petit Pikachu et un numéro de 01/30 à 30/30. 30ᵉ Anniversaire.']]]];
+const RK={'black white rare':'rare noir blanc','ace spec rare':'high tech rare','shiny ultra rare':'chromatique ultra rare','chromatique rare':'shiny rare',common:'commune',uncommon:'peu commune','special illustration rare':'illustration speciale rare','mega attaque rare':'mega attack rare'},
+  rk=t=>{const k=norm(t);return RK[k]||k},rfind=t=>RAR.flatMap(g=>g[1]).find(e=>e[0]===rk(t));
+function raretes(cur='',back=null){
+  asked='';dlg.style.removeProperty('--ty');const hit=cur&&rfind(cur);
+  pane2('Raretés',back?'<button class="rnd" id="rback" aria-label="Retour à la carte"><svg class="i"><use href="#b"/></svg></button>':'','',
+`<p>Regarde <strong>en bas à gauche</strong> de la carte, à côté du numéro.</p>${cur&&!hit?`<p class="soft">« ${esc(cur)} » n’est pas dans cet aide-mémoire, qui couvre les cartes depuis 2023.</p>`:''}
+${RAR.map(([t,l])=>`<h3>${t}</h3><div class="rl">${l.map(e=>`<div class="ri${hit===e?' on':''}"><span class="ry">${e[2]}</span><span><strong>${e[1]}</strong>${hit===e?'<em>Ta carte</em>':''}<span class="soft sm">${e[3]}</span></span></div>`).join('')}</div>`).join('')}
+<h3>Bon à savoir</h3><div class="rl"><div class="rn"><strong>Numéro plus grand que le total</strong><span class="soft sm">138/103 par exemple : c’est une carte secrète, en plus de la série normale.</span></div><div class="rn"><strong>Cartes d’avant 2023</strong><span class="soft sm">Surtout le rond, le losange et l’étoile. Une seule étoile peut cacher une carte très rare : vérifie le numéro et l’extension.</span></div><div class="rn"><strong>Rare ne veut pas dire chère</strong><span class="soft sm">Le Pokémon et la demande comptent autant que le symbole. Regarde la cote.</span></div></div>`);
+  dlg.scrollTop=0;if(hit)dlg.querySelector('.ri.on').scrollIntoView({block:'center'});
+  if(back)$('rback').onclick=back;
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-rar]'))raretes()});
 
 /* ---------- découvrir ---------- */
 let idx=null,setId=null;
