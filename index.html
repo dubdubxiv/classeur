@@ -110,7 +110,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 13</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><p class="soft sm">Version 14</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -298,14 +298,21 @@ const CV=['#d8443b','#1c8f86','#d9762b','#3a6fd0','#b63d86','#4d8b3a','#34343f',
 /* chaîne d'images : TCGdex français, TCGdex anglais, TCGplayer, Scrydex, puis photo personnelle */
 const PH=new Map,XT=new Map;try{for(const [k,v] of JSON.parse(localStorage.getItem('xt1')||'[]'))XT.set(k,v)}catch{}
 const tcgp=x=>`https://tcgplayer-cdn.tcgplayer.com/product/${x}_in_1000x1000.jpg`;
-const scry=id=>{const n=id.lastIndexOf('-'),l=id.slice(n+1).replace(/^0+(?=\d)/,'');return`https://images.scrydex.com/pokemon/${id.slice(0,n).replace(/^(\D+)0+(?=\d)/,'$1').replace('.','pt')}-${encodeURIComponent(l)}/large`};
+/* codes d'extension Scrydex : table pour les exceptions, sinon me05 -> me5, sv03.5 -> sv3pt5 ; '' = absente chez eux */
+const SX={'30th':'me55','30th-c':'me55c','sv10.5b':'zsv10pt5','sv10.5w':'rsv10pt5','swsh10.5':'pgo','swsh3.5':'swsh35','swsh4.5':'swsh45','swsh4.5sv':'swsh45sv','swsh12.5gg':'swsh12pt5gg',cel25cc:'cel25c','sm3.5':'sm35','sm7.5':'sm75',hgssp:'hsp',lc:'base6',bog:'bp',
+'2011bw':'mcd11','2012bw':'mcd12','2013bw':'','2014xy':'mcd14','2015xy':'mcd15','2016xy':'mcd16','2017sm':'mcd17','2018sm':'mcd18','2018sm-fr':'','2019sm':'mcd19','2019sm-fr':'','2021swsh':'mcd21','2022swsh':'mcd22','2023sv':'mcd23','2024sv':'mcd24','2026me':'mcd26',
+'tk-ex-latia':'tk1a','tk-ex-latio':'tk1b','tk-ex-p':'tk2a','tk-ex-m':'tk2b','tk-dp-m':'tk3a','tk-dp-l':'tk3b','tk-hs-r':'tk4a','tk-hs-g':'tk4b','tk-bw-z':'tk5a','tk-bw-e':'tk5b','tk-xy-sy':'tk6a','tk-xy-n':'tk6b','tk-xy-w':'tk7a','tk-xy-b':'tk7b','tk-xy-latio':'tk8a','tk-xy-latia':'tk8b','tk-xy-su':'tk9a','tk-xy-p':'tk9b','tk-sm-l':'tk10a','tk-sm-r':'tk10b',
+jumbo:'',rc:'',exu:'',mfb:'',sp:'',wp:'',xya:''};
+const scode=i=>i in SX?SX[i]:i.replace(/^(sv|me)0+(?=\d)/,'$1').replace('.','pt');
+const scry=id=>{const n=id.lastIndexOf('-'),e=scode(id.slice(0,n)),l=id.slice(n+1).replace(/^0+(?=\d)/,'');return e?`https://images.scrydex.com/pokemon/${e}-${encodeURIComponent(l)}/large`:''};
+const slogo=i=>{const e=scode(i);return e?`https://images.scrydex.com/pokemon/${e}-logo/logo`:''};
 const xid=c=>{for(const v of c.variants_detailed||[])if(v.thirdParty?.tcgplayer)return v.thirdParty.tcgplayer;for(const v of Object.values(c.pricing?.tcgplayer||{}))if(v?.productId)return v.productId;return null};
 const srcs=(c,q)=>{const o=[];if(/^https:\/\//.test(c.image||'')){o.push(c.image+'/'+q+'.webp');if(c.image.includes('/fr/'))o.push(c.image.replace('/fr/','/en/')+'/'+q+'.webp')}
-  if(c.id){const x=xid(c)||XT.get(c.id);if(x)o.push(tcgp(x));o.push(scry(c.id));if(PH.has(c.id))o.push(PH.get(c.id))}return o};
+  if(c.id){const x=xid(c)||XT.get(c.id);if(x)o.push(tcgp(x));const y=scry(c.id);if(y)o.push(y);if(PH.has(c.id))o.push(PH.get(c.id))}return o};
 const im=(c,q='low',extra='')=>{const l=srcs(c,q);return`<div class="im">${esc(c.name)}${l.length?`<img alt="" loading="lazy" data-cid="${esc(c.id||'')}" src="${esc(l[0])}" data-alt="${esc(l.slice(1).join('|'))}">`:''}${extra}</div>`};
 /* dernier recours pour les listes, qui n'ont pas le numéro TCGplayer : on lit la fiche, quatre à la fois */
 const LQ=[];let lrun=0;
-function lost(i){const id=i.dataset.cid;if(!id||XT.has(id)||i.dataset.deep)return i.remove();i.dataset.deep=1;i.style.visibility='hidden';LQ.push(i);while(lrun<4&&LQ.length)look()}
+function lost(i){const id=i.dataset.cid;if(!id||i.dataset.deep||i.src.includes('tcgplayer-cdn')||(XT.has(id)&&!XT.get(id)))return i.remove();i.dataset.deep=1;i.style.visibility='hidden';LQ.push(i);while(lrun<4&&LQ.length)look()}
 async function look(){lrun++;for(let i;i=LQ.shift();){if(!i.isConnected)continue;const id=i.dataset.cid;
     try{if(!XT.has(id)){XT.set(id,xid(await get('cards/'+encodeURIComponent(id))));try{localStorage.setItem('xt1',JSON.stringify([...XT].slice(-3000)))}catch{}}
       const x=XT.get(id);if(x){i.onload=()=>i.style.visibility='';i.src=tcgp(x)}else i.remove()}catch{i.remove()}}lrun--}
@@ -317,11 +324,13 @@ async function myPhoto(id,f){const u=URL.createObjectURL(f);try{const i=new Imag
     if(o)g.drawImage(o,0,0,600,838);else{const z=Math.max(600/a.width,838/a.height);g.drawImage(a,(600-a.width*z)/2,(838-a.height*z)/2,a.width*z,a.height*z)}
     const d=c.toDataURL('image/jpeg',.82);await idb('readwrite',s=>s.put(d,id));PH.set(id,d)}finally{URL.revokeObjectURL(u)}}
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG')return;const a=(i.dataset.alt||'').split('|').filter(Boolean);
-  if(a.length){i.src=a.shift();i.dataset.alt=a.join('|')}else if(i.dataset.cid!=null)lost(i);else{const g=i.closest('.lg');i.remove();if(g?.dataset.setId)face(g)}},true);
+  if(a.length){const u=a.shift(),g=i.closest('.lg');if(g?.dataset.par){g.querySelector('em')?.remove();if(u===g.dataset.par){const e=document.createElement('em');e.textContent=g.dataset.tag;g.append(e)}}i.src=u;i.dataset.alt=a.join('|')}else if(i.dataset.cid!=null)lost(i);else{const g=i.closest('.lg');i.remove();if(g?.dataset.setId)face(g)}},true);
 /* logo français, puis anglais, puis symbole, puis initiales */
 const ini=n=>String(n||'?').split(/[\s:'’&-]+/).filter(w=>w.length>2||/\d/.test(w)).slice(0,3).map(w=>/^\d/.test(w)?w:w[0].toUpperCase()).join('')||String(n||'?').slice(0,3);
-const logo=x=>{const ok=u=>/^https:\/\//.test(u||''),l=(x.imgs||[]).filter(ok),real=l.some(u=>/\/logo\./.test(u)),tag=!real&&x.par?x.tag:'';if(tag)l.unshift(x.par);
-  return`<span class="lg" style="--cv:${CV[[...String(x.id)].reduce((t,c)=>t+c.charCodeAt(0),0)%6]}"${x.i!=null?` data-set-id="${esc(x.id)}"`:''}${x.i!=null&&!l.length?' data-face':''}><b>${esc(ini(x.name))}</b>${l.length?`<img alt="" loading="lazy" src="${esc(l[0])}" data-alt="${esc(l.slice(1).join('|'))}">`:''}${tag?`<em>${tag}</em>`:''}</span>`};
+const logo=x=>{const L=(x.imgs||[]).filter(u=>/^https:\/\//.test(u)),ix=x.i!=null,isL=u=>/\/logo\./.test(u),sl=ix?slogo(x.id):'';
+  /* logo TCGdex, logo Scrydex, logo du bloc avec bandeau, symbole */
+  const l=[...L.filter(isL),sl,ix&&x.tag?x.par:'',...L.filter(u=>!isL(u))].filter(Boolean),em=l[0]&&l[0]===x.par&&x.tag;
+  return`<span class="lg" style="--cv:${CV[[...String(x.id)].reduce((t,c)=>t+c.charCodeAt(0),0)%6]}"${ix?` data-set-id="${esc(x.id)}"`:''}${ix&&!l.length?' data-face':''}${x.tag&&x.par?` data-par="${esc(x.par)}" data-tag="${x.tag}"`:''}><b>${esc(ini(x.name))}</b>${l.length?`<img alt="" loading="lazy" src="${esc(l[0])}" data-alt="${esc(l.slice(1).join('|'))}">`:''}${em?`<em>${x.tag}</em>`:''}</span>`};
 /* ni logo ni symbole : la première carte illustrée de l'extension, chargée quand la ligne devient visible */
 async function face(g){const id=g.dataset.setId;if(!id||g.dataset.done)return;g.dataset.done=1;
   try{const d=await get('sets/'+encodeURIComponent(id)),c=(await fill(d.cards,id)),k=c.find(y=>y.image)||c[0];if(k&&g.isConnected){g.querySelector('em')?.remove();g.insertAdjacentHTML('beforeend',im(k))}}catch{delete g.dataset.done}}
