@@ -37,7 +37,6 @@ h2{font-size:19px;margin:28px 0 12px}
 .im{display:grid;place-items:center;position:relative;aspect-ratio:63/88;border-radius:4.5%/3.3%;background:var(--box);overflow:hidden;text-align:center;font-size:13px;color:var(--soft);padding:6px}
 .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .im b{position:absolute;right:6px;top:6px;background:var(--act);color:var(--on);border-radius:8px;padding:1px 7px;font-size:14px;z-index:1}
-.no .im img{filter:grayscale(1) brightness(.45)}
 .l{display:flex;gap:6px;justify-content:space-between;font-size:14px;margin-top:7px}
 .l span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .p{color:var(--act);font-weight:650}
@@ -107,7 +106,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 21</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 22</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -301,7 +300,8 @@ summary{font-size:19px;font-weight:700}.st{border:0!important;background:none!im
 .full .bar2 i{background:var(--act)}
 .sw{display:grid;grid-template-columns:1fr 1fr;background:var(--box);border-radius:16px;padding:4px;margin-bottom:18px}.sw button{border-radius:13px;font-weight:650;font-size:16px}.sw [aria-pressed=true]{background:var(--box2)}
 .pages{margin-inline:-6px}#dgrid .pg{background:linear-gradient(90deg,#0004,#0000 12%),var(--box2)!important}
-.hole{aspect-ratio:63/88;width:100%;border-radius:4.5%/3.3%;background:#0000002e;box-shadow:inset 0 2px 6px #0005,inset 0 0 0 1px #ffffff1a;display:grid;place-content:center;gap:3px;text-align:center;padding:6px 4px;font-size:13px;line-height:1.2;color:var(--soft);overflow:hidden;overflow-wrap:anywhere}.hole b{font-size:19px;color:var(--ink);opacity:.75}
+.hole{display:block;width:100%;min-height:0;border-radius:4.5%/3.3%;box-shadow:inset 0 0 0 1px #ffffff1a}.hole .im{background:#0000002e;box-shadow:none}.hole .im b{top:auto;right:auto;left:5px;bottom:5px;background:#0c1719d9;color:var(--ink);font-size:13px;font-weight:650;padding:1px 6px}
+.no .im img,.hole .im img{filter:grayscale(1);opacity:.4}.no .im:has(img),.hole .im:has(img){color:transparent}
 .turn{display:grid;grid-template-columns:48px 1fr 48px;gap:10px;align-items:center;text-align:center;margin-top:14px}.turn .rnd:disabled{opacity:.35}.turn input{height:44px;padding:0;border:0;background:none;accent-color:var(--act)}.turn label{display:grid;font-size:15px;color:var(--soft)}
 #dgrid.bd{display:block}
 #party i{animation-duration:1.1s}#party .p{font-weight:750}
@@ -826,10 +826,10 @@ async function openSet(id){
     if(d.cards.some(c=>!c.image)){d.cards=await fill(d.cards,id);if(setId===id&&shown===id&&(S.sv==='g')===grille)pt()}
   }catch{shown='';$('dinfo').textContent='Série indisponible. Vérifie ta connexion.'}
 }
-/* classeur : neuf pochettes par page, les vides portent le numéro et le nom de la carte à trouver */
+/* classeur : neuf pochettes par page, les cartes manquantes y sont grisées, avec leur numéro */
 function binder(cs,h){
   const N=Math.ceil(cs.length/9);spg=Math.min(spg,N-1);
-  $('dgrid').innerHTML=`<div class="pages">${Array.from({length:N},(_,p)=>`<div class="pg"><div class="rings">${'<i></i>'.repeat(6)}</div>${cs.slice(p*9,p*9+9).map(c=>h.has(c.id)?`<button class="c" data-card="${esc(c.id)}" aria-label="${esc(c.name)}">${im(c)}</button>`:`<button class="hole" data-card="${esc(c.id)}" aria-label="${esc(c.name)}, numéro ${esc(c.localId)}, manquante"><b>${esc(c.localId)}</b>${esc(c.name)}</button>`).join('')}</div>`).join('')}</div>${N>1?`<div class="turn"><button class="rnd" data-tp="-1" aria-label="Page précédente"><svg class="i"><use href="#b"/></svg></button><label><span></span>${N>3?`<input type="range" min="0" max="${N-1}" value="${spg}" aria-label="Aller à une page">`:''}</label><button class="rnd" data-tp="1" aria-label="Page suivante"><svg class="i"><use href="#n"/></svg></button></div>`:''}`;
+  $('dgrid').innerHTML=`<div class="pages">${Array.from({length:N},(_,p)=>`<div class="pg"><div class="rings">${'<i></i>'.repeat(6)}</div>${cs.slice(p*9,p*9+9).map(c=>h.has(c.id)?`<button class="c" data-card="${esc(c.id)}" aria-label="${esc(c.name)}">${im(c)}</button>`:`<button class="hole" data-card="${esc(c.id)}" aria-label="${esc(c.name)}, numéro ${esc(c.localId)}, manquante">${im(c,'low',`<b>${esc(c.localId)}</b>`)}</button>`).join('')}</div>`).join('')}</div>${N>1?`<div class="turn"><button class="rnd" data-tp="-1" aria-label="Page précédente"><svg class="i"><use href="#b"/></svg></button><label><span></span>${N>3?`<input type="range" min="0" max="${N-1}" value="${spg}" aria-label="Aller à une page">`:''}</label><button class="rnd" data-tp="1" aria-label="Page suivante"><svg class="i"><use href="#n"/></svg></button></div>`:''}`;
   const P=$('dgrid').querySelector('.pages'),W=()=>P.clientWidth+16,T=$('dgrid').querySelector('.turn');P.scrollLeft=spg*W();if(!T)return;
   const R=T.querySelector('input'),B=T.querySelectorAll('[data-tp]'),up=()=>{T.querySelector('span').textContent=`Page ${spg+1} sur ${N}`;B[0].disabled=!spg;B[1].disabled=spg===N-1};up();
   P.addEventListener('scroll',()=>{const n=Math.max(0,Math.min(N-1,Math.round(P.scrollLeft/W())));if(n!==spg){spg=n;if(R&&document.activeElement!==R)R.value=n;up()}},{passive:true});
