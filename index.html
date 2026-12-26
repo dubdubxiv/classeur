@@ -111,7 +111,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 19</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 20</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -322,14 +322,28 @@ const today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)};
 const mem=new Map;
+/* extension pas encore dans TCGdex : McDonald's 2026 (M26). La version TCGdex prend le dessus dès qu'elle existe. */
+const M26={id:'2026me',name:"Collection McDonald's 2026",cardCount:{official:15,total:15}},
+  M26C="Archéduc|Plante|730416,Lugulabre|Feu|730417|1,Superdofin|Eau|730418|1,Pikachu|Électrique|730419|1,Mimiqui|Psy|730420|1,Lucario|Combat|730421|1,Brutalibré|Combat|730422,Tyranocif|Obscurité|730423|1,Absol|Obscurité|730424,Zoroark|Obscurité|730426,Métalosse|Métal|730427,Jirachi|Métal|730429|1,Évoli|Incolore|730430,Ronflex|Incolore|730431,Moumouton|Incolore|730432".split(',').map((l,i)=>{const [name,t,x,h]=l.split('|');
+    return{id:'2026me-'+(i+1),localId:String(i+1),name,x:+x,full:{category:'Pokémon',rarity:'Sans Rareté',set:M26,types:[t],variants:{normal:!h,holo:!!h},variants_detailed:[{type:h?'Holo':'Normal',thirdParty:{tcgplayer:+x}}]}}}),
+  m26=()=>M26C.map(({id,localId,name})=>({id,localId,name}));
+function plus(p,r){
+  const has=l=>l.some(s=>s.id===M26.id||/mcdonald.*2026/i.test(s.name));
+  if(p==='sets')return r.then(l=>{if(has(l))return l;const i=l.findIndex(s=>s.id==='2024sv')+1||l.length;return[...l.slice(0,i),M26,...l.slice(i)]});
+  if(p==='series/mc')return r.then(d=>has(d.sets)?d:{...d,sets:[...d.sets,M26]});
+  if(p==='cards')return r.then(l=>l.some(c=>c.id.startsWith(M26.id+'-'))?l:[...l,...m26()]);
+  if(p==='sets/'+M26.id)return r.catch(()=>({...M26,cards:m26(),releaseDate:'2026-11-24',serie:{id:'mc',name:"Collection McDonald's"},abbreviation:{official:'M26'}}));
+  const c=M26C.find(c=>p==='cards/'+c.id);return c?r.catch(()=>({id:c.id,localId:c.localId,name:c.name,...c.full})):r;
+}
 function get(p){
-  if(!mem.has(p)){const r=fetch(API+p).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});mem.set(p,r);r.catch(()=>mem.delete(p))}
+  if(!mem.has(p)){const r=plus(p,fetch(API+p).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}));mem.set(p,r);r.catch(()=>mem.delete(p))}
   return mem.get(p);
 }
 const CV=['#d8443b','#1c8f86','#d9762b','#3a6fd0','#b63d86','#4d8b3a','#34343f','#7a4fc4'],CN=['Rubis','Lagon','Mandarine','Océan','Framboise','Forêt','Nuit','Prune'];
 /* visuel officiel : français, puis anglais, puis nom seul */
 /* chaîne d'images : TCGdex français, TCGdex anglais, TCGplayer, Scrydex, puis photo personnelle */
 const PH=new Map,XT=new Map;try{for(const [k,v] of JSON.parse(localStorage.getItem('xt1')||'[]'))XT.set(k,v)}catch{}
+for(const c of M26C)XT.set(c.id,c.x);
 const tcgp=x=>`https://tcgplayer-cdn.tcgplayer.com/product/${x}_in_1000x1000.jpg`;
 /* codes d'extension Scrydex : table pour les exceptions, sinon me05 -> me5, sv03.5 -> sv3pt5 ; '' = absente chez eux */
 const SX={'30th':'me55','30th-c':'me55c','sv10.5b':'zsv10pt5','sv10.5w':'rsv10pt5','swsh10.5':'pgo','swsh3.5':'swsh35','swsh4.5':'swsh45','swsh4.5sv':'swsh45sv','swsh12.5gg':'swsh12pt5gg',cel25cc:'cel25c','sm3.5':'sm35','sm7.5':'sm75',hgssp:'hsp',lc:'base6',bog:'bp',
@@ -738,7 +752,7 @@ let idx=null,setId=null;
 /* index des extensions, sans les cartes du jeu mobile Pocket */
 async function index(){
   if(idx)return idx;
-  try{const o=JSON.parse(localStorage.getItem('idx3'));if(o&&Date.now()-o.t<864e5)return idx=o.s}catch{}
+  try{const o=JSON.parse(localStorage.getItem('idx4'));if(o&&Date.now()-o.t<864e5)return idx=o.s}catch{}
   const [sets,series,ens]=await Promise.all([get('sets'),get('series'),en('sets').catch(()=>[])]);const E=new Map(ens.map(s=>[s.id,s]));
   const pos=new Map(sets.map((s,i)=>[s.id,i]));
   const full=(await Promise.all(series.filter(s=>s.id!=='tcgp'&&!/pocket/i.test(s.name)).map(s=>get('series/'+encodeURIComponent(s.id)).catch(()=>null)))).filter(s=>s?.sets?.length);
@@ -746,7 +760,7 @@ async function index(){
   /* logo du bloc pour ses promos et énergies : l'extension du même nom, sinon le logo du bloc, sinon la première extension qui en a un */
   const lg=x=>x.logo||E.get(x.id)?.logo,par=s=>{const m=s.sets.find(x=>norm(x.name)===norm(s.name)&&lg(x)),u=(m&&lg(m))||s.logo||lg(s.sets.find(lg)||{});return u?u+'.webp':''},tag=n=>/promo/i.test(n)?'Promo':/[eé]nergie/i.test(n)?'Énergie':'';
   idx=full.map(s=>({id:s.id,name:s.name,sets:s.sets.map(x=>({id:x.id,name:x.name,par:tag(x.name)?par(s):'',tag:tag(x.name),imgs:[...new Set([x.logo&&x.logo+'.webp',E.get(x.id)?.logo&&E.get(x.id).logo+'.webp',(x.symbol||E.get(x.id)?.symbol)&&(x.symbol||E.get(x.id).symbol)+'.webp'].filter(Boolean))],o:x.cardCount?.official||0,n:x.cardCount?.total||0,i:pos.get(x.id)??-1})).sort((a,b)=>b.i-a.i)})).sort((a,b)=>b.sets[0].i-a.sets[0].i);
-  try{localStorage.setItem('idx3',JSON.stringify({t:Date.now(),s:idx}))}catch{}
+  try{localStorage.setItem('idx4',JSON.stringify({t:Date.now(),s:idx}))}catch{}
   return idx;
 }
 const owned=id=>new Set(S.cards.filter(c=>c.sid===id).map(c=>c.id)).size;
