@@ -64,7 +64,7 @@ svg.i{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .ln{display:block;width:100%;padding:12px 0;border-bottom:1px solid var(--line)}
 .ln.bh{display:flex}.ln.bh b{flex:1}
 .sec{margin-top:26px}
-input[type=search],select{width:100%;height:50px;border:1px solid var(--line);border-radius:8px;background:var(--slot);padding:0 12px;font-size:17px}
+input[type=search],input[type=text],select{width:100%;height:50px;border:1px solid var(--line);border-radius:8px;background:var(--slot);padding:0 12px;font-size:17px}
 input::placeholder{color:var(--soft)}
 .fl{display:grid;gap:10px;margin:16px 0 10px}
 .btn{display:block;width:100%;border:1px solid var(--line);border-radius:8px;min-height:52px;padding:0 16px;font-weight:650;text-align:center}
@@ -217,18 +217,27 @@ const wtx=(o,f)=>Object.entries(o.w).filter(([k])=>!f||k.startsWith(f+'|')).map(
 function obList(){const m=where(),t=nrm(q.trim()),l=Object.entries(m).filter(([i,o])=>(!t||nrm(it(i)[0]).includes(t))&&(!who||wtx(o,who).length)).sort((a,b)=>it(b[0])[1]-it(a[0])[1]||it(a[0])[0].localeCompare(it(b[0])[0],'fr'));
   return`<p class="soft sm" style="padding-bottom:6px">${l.length} objet${l.length>1?'s':''}</p>`+l.map(([i,o])=>{const w=wtx(o,who);return`<div class="it" style="--qc:var(--q${it(i)[1]})">${slot(i,1)}<button data-a="item" data-v="${i}" tabindex="-1"><strong>${esc(it(i)[0])}</strong><small>${w.map(([c,p,n])=>`<span style="color:${C(c)[1]}">${esc(c.name.split(' ')[0])}</span> ${p}${w.length>1?' '+n:''}`).join(', ')}</small></button><b class="num">${w.reduce((a,x)=>a+x[2],0)}</b></div>`}).join('')}
 const vOb=()=>`<h1>Objets</h1><div class="fl"><input type="search" id="q" value="${esc(q)}" placeholder="Rechercher un objet" aria-label="Rechercher un objet" autocomplete="off"><select id="who" aria-label="Personnage"><option value="">Tous les personnages</option>${S.ch.map(c=>`<option value="${esc(c.id)}" ${who===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div id="res">${obList()}</div>`;
-const how=`<ol><li>Sur le PC, lance <code>Altos.cmd</code> une fois et suis les deux étapes affichées.</li><li>Joue. Quand tu quittes WoW, ou après un <code>/reload</code>, le PC envoie tes personnages.</li><li>Ouvre cette app : elle se met à jour seule.</li></ol>`;
-const SY={wait:'Recherche de nouvelles données…',ok:'À jour avec ton PC.',none:'Ton PC n’a encore rien envoyé.',err:'Synchronisation impossible pour le moment. Vérifie ta connexion.',lim:'Trop de vérifications d’affilée. Réessaie dans une heure.'};
-const vDa=()=>`<h1>${S&&!demo?'Mise à jour':'Mes personnages'}</h1><div class="st">${S&&!demo?`<p>${S.ch.length} personnages, enregistrés par le jeu le ${stamp()}.</p>`:'<p class="soft">L’app affiche ce qu’Altoholic a enregistré sur ton PC : or, équipement, sacs, banque, métiers, quêtes et réputations.</p>'}<p id="sy" role="status">${SY[syn]}</p><button class="btn go" data-a="sync">Vérifier maintenant</button><button class="btn" data-a="pick">Choisir un zip à la main</button>${!S?'<button class="btn" data-a="demo">Voir un exemple</button>':''}<h2 style="margin-top:10px">Mise à jour automatique</h2>${how}<p class="soft sm">Les données envoyées par le PC sont publiques, dans ton dépôt GitHub altos-data. L’app demande aussi à Wowhead les noms et les icônes des objets, quêtes et recettes affichés.</p><p class="soft sm">Outil de fan, sans lien avec Blizzard Entertainment, Wowhead ni Altoholic.</p></div>`;
-/* Synchronisation : zip déposé par le PC dans le dépôt altos-data */
+const how=`<ol><li>Sur le PC, lance <code>Altos.cmd</code> une fois et suis les étapes affichées.</li><li>Saisis ici le code affiché à la fin. C’est à faire une seule fois.</li><li>Joue. Quand tu quittes WoW, ou après un <code>/reload</code>, le PC envoie tes personnages.</li><li>Ouvre cette app : elle se met à jour seule.</li></ol>`;
+const SY={code:'Saisis le code affiché par Altos.cmd sur ton PC.',bad:'Ce code n’ouvre pas tes données. Vérifie-le sur le PC.',wait:'Recherche de nouvelles données…',ok:'À jour avec ton PC.',none:'Ton PC n’a encore rien envoyé.',err:'Synchronisation impossible pour le moment. Vérifie ta connexion.',lim:'Trop de vérifications d’affilée. Réessaie dans une heure.'};
+const vDa=()=>`<h1>${S&&!demo?'Mise à jour':'Mes personnages'}</h1><div class="st">${S&&!demo?`<p>${S.ch.length} personnages, enregistrés par le jeu le ${stamp()}.</p>`:'<p class="soft">L’app affiche ce qu’Altoholic a enregistré sur ton PC : or, équipement, sacs, banque, métiers, quêtes et réputations.</p>'}<p id="sy" role="status">${SY[syn]}</p>${code?'<button class="btn go" data-a="sync">Vérifier maintenant</button><button class="btn" data-a="code">Changer le code</button>':'<button class="btn go" data-a="code">Saisir le code</button>'}<button class="btn" data-a="pick">Choisir un zip à la main</button>${!S?'<button class="btn" data-a="demo">Voir un exemple</button>':''}<h2 style="margin-top:10px">Mise à jour automatique</h2>${how}<p class="soft sm">Le PC chiffre tes données avant de les envoyer sur GitHub. Seul le code permet de les lire, et il reste sur tes appareils. L’app demande seulement à Wowhead les noms et les icônes des objets, quêtes et recettes affichés.</p><p class="soft sm">Outil de fan, sans lien avec Blizzard Entertainment, Wowhead ni Altoholic.</p></div>`;
+/* Synchronisation : fichier chiffré déposé par le PC dans le dépôt altos-data */
 let syn='wait',busy=false,last=0;
-const SRC=`https://api.github.com/repos/${/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1]||'dubdubxiv'}/altos-data/contents/altos.zip`;
+const SRC=`https://api.github.com/repos/${/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1]||'dubdubxiv'}/altos-data/contents/altos.bin`,CK='altos1-code';
+let code='';try{code=localStorage.getItem(CK)||''}catch{}
+const norm=v=>v.toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'');
+/* Déchiffrement sur l'appareil : HMAC-SHA256 vérifié avant AES-256-CBC */
+async function unseal(buf,k){const b=new Uint8Array(buf),u=new TextEncoder,H={name:'HMAC',hash:'SHA-256'},c=crypto.subtle;
+  if(b.length<68||new TextDecoder().decode(b.subarray(0,4))!=='ALT1')throw 0;
+  const root=await c.importKey('raw',u.encode(k),H,false,['sign']),der=n=>c.sign('HMAC',root,u.encode(n));
+  const mac=await c.importKey('raw',await der('altos-sceau'),H,false,['verify']);
+  if(!await c.verify('HMAC',mac,b.slice(-32),b.slice(0,-32)))return null;
+  return c.decrypt({name:'AES-CBC',iv:b.slice(4,20)},await c.importKey('raw',await der('altos-chiffrement'),'AES-CBC',false,['decrypt']),b.slice(20,-32))}
 const keep=n=>{S=n;demo=false;try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}};
 async function sync(manual){
-  if(busy||(!manual&&Date.now()-last<12e4))return;busy=true;last=Date.now();syn='wait';let fresh=false;if($('sy'))$('sy').textContent=SY.wait;
+  if(busy||(!manual&&Date.now()-last<12e4))return;if(!code){syn='code';if($('sy'))$('sy').textContent=SY.code;return}busy=true;last=Date.now();syn='wait';let fresh=false;if($('sy'))$('sy').textContent=SY.wait;
   try{const x=await fetch(SRC,{cache:'no-cache',credentials:'omit',headers:{Accept:'application/vnd.github.raw+json'}});
     if(x.status===404)syn='none';else if(x.status===403||x.status===429)syn='lim';else if(!x.ok)throw 0;
-    else{const n=await load([new File([await x.arrayBuffer()],'altos.zip')]);if(!S||demo||n.at>S.at){const first=!S||demo;keep(n);fresh=true;if(cid&&!S.ch.some(c=>c.id===cid))cid=null;if(who&&!S.ch.some(c=>c.id===who))who='';if(first)view='al';toast(first?`${S.ch.length} personnages reçus`:'Personnages mis à jour')}syn='ok'}
+    else{const z=await unseal(await x.arrayBuffer(),code);if(!z)syn='bad';else{const n=await load([new File([z],'altos.zip')]);if(!S||demo||n.at>S.at){const first=!S||demo;keep(n);fresh=true;if(cid&&!S.ch.some(c=>c.id===cid))cid=null;if(who&&!S.ch.some(c=>c.id===who))who='';if(first)view='al';toast(first?`${S.ch.length} personnages reçus`:'Personnages mis à jour')}syn='ok'}}
   }catch{syn='err'}
   busy=false;if(fresh)draw();else if($('sy'))$('sy').textContent=SY[syn]}
 function draw(top){
@@ -253,11 +262,13 @@ const A={
  rec:v=>{const p=S.ch.find(x=>x.id===cid).prof[v];show(esc(p[0])+' : recettes connues',`<div>${p[4].map(i=>`<div class="it"><span class="sl" data-w="spell" data-i="${i}"></span><a style="color:var(--ink);text-decoration:none;padding:10px 0" href="https://www.wowhead.com/forever/fr/spell=${i}" target="_blank" rel="noopener noreferrer" data-w="spell" data-i="${i}">Recette ${i}</a></div>`).join('')}</div>`)},
  pick:()=>$('file').click(),
  sync:()=>sync(true),
+ code:()=>show('Code de ton PC',`<form id="cf" class="st" style="margin:0"><p class="soft">Il s’affiche à la fin d’Altos.cmd. Pour le revoir, relance le programme et réponds Oui.</p><input type="text" id="ci" aria-label="Code de ton PC" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40"><p id="ce" role="alert" style="color:#ff9d8a" hidden></p><button class="btn go">Enregistrer le code</button></form>`),
  demo:()=>{demo=true;view='al';S={at:Date.now()/1e3-7200,items:{11784:['Lame de l’arbitre',3],10833:['Cornes d’Eranikus',3],2589:['Etoffe de lin',1],14047:['Etoffe runique',1],11754:['Diamant noir',2]},ch:[{id:'d1',name:'Exemple Premier',lvl:55,cls:2,race:5,money:1234567,xp:40000,mx:180800,rest:30000,zone:'Tanaris',bind:'Gadgetzan',played:500000,t:Date.now()/1e3-7200,il:51,eq:[[1,10833],[16,11784]],slots:90,free:20,bags:[['Sac à dos',[[14047,12],[11754,2]]]],bank:[['Banque',[[2589,20]]]],mail:[],prof:[['Forge',216,300,1,[27830,2660]]],quests:[[4082,'Profondeurs de Rochenoire',54],[5065,'Tanaris',58]],qd:120,rep:[[68,6,19223],[529,4,1250]],cur:[[1792,190]],hp:2231,base:[83,22,90,97],guild:''},{id:'d2',name:'Exemple Second',lvl:18,cls:5,race:8,money:40820,xp:5104,mx:19400,rest:1002,zone:'Fossoyeuse',bind:'Le Sépulcre',played:58714,t:Date.now()/1e3-90000,il:7,eq:[],slots:50,free:22,bags:[['Sac à dos',[[2589,7]]]],bank:[],mail:[],prof:[],quests:[],qd:0,rep:[],cur:[],hp:892,base:[24,32,43,56],guild:''}]};draw(1)},
  quit:()=>{demo=false;S=null;view='al';draw(1)}
 };
 $('file').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;try{const n=await load(f);const ok=keep(n);view='al';cid=null;who='';q='';toast(ok?`${S.ch.length} personnages importés`:'Importé, mais le stockage est plein : à refaire à la prochaine ouverture');draw(1)}catch(x){toast('Import impossible : '+(x.message||'fichier illisible'))}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if('ask'in b.dataset){delete b.dataset.ask;b.textContent='Toucher encore pour effacer';return}A[b.dataset.a]?.(b.dataset.v??'')});
+document.addEventListener('submit',e=>{if(e.target.id!=='cf')return;e.preventDefault();const v=norm($('ci').value);if(v.length!==25){const m=$('ce');m.hidden=false;m.textContent=`Le code a 25 caractères, tu en as saisi ${v.length}.`;return}code=v;try{localStorage.setItem(CK,v)}catch{}dlg.close();draw();sync(true)});
 document.addEventListener('input',e=>{if(e.target.id==='q')q=e.target.value;else if(e.target.id==='who')who=e.target.value;else return;$('res').innerHTML=obList();watch($('res'))});
 draw();sync();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
