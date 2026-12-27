@@ -269,12 +269,12 @@ const arm=c=>g==='r'?`https://worldofwarcraft.blizzard.com/fr-fr/character/eu/${
 const NP=new Set,hour=new Date().toISOString().slice(0,13),IK='altos1-img';
 /* Blizzard sert plusieurs fichiers par perso, pas toujours à jour ensemble : [nom, suffixe SD, contourner le cache] */
 const IV=[['HD 1','',1],['HD 2','',0],['SD 1','-sd',1],['SD 2','-sd',0]];let iv=stored(IK),ivo=false;if(!IV[iv])iv=null;
-const face=(c,f='avatar',v=iv??0)=>{const m=/^Player-\d+-([0-9A-F]{1,12})$/i.exec(c.id),n=m?parseInt(m[1],16):0;if(!n||(g==='r'&&!c.realm))return'';return`https://render.worldofwarcraft.com/${g==='r'?'eu/character/'+encodeURIComponent(slug(c.realm)):'forever-eu/character'}/${n%256}/${n}-${f==='avatar'?`avatar${IV[v][1]}.jpg`:`main${IV[v][1]}-raw.png`}${IV[v][2]?'?d='+hour:''}`};
+const face=(c,f='avatar',v=iv??0)=>{if(g==='r'&&v>1)v-=2;const m=/^Player-\d+-([0-9A-F]{1,12})$/i.exec(c.id),n=m?parseInt(m[1],16):0;if(!n||(g==='r'&&!c.realm))return'';return`https://render.worldofwarcraft.com/${g==='r'?'eu/character/'+encodeURIComponent(slug(c.realm)):'forever-eu/character'}/${n%256}/${n}-${f==='avatar'?`avatar${IV[v][1]}.jpg`:`main${IV[v][1]}-raw.png`}${IV[v][2]?'?d='+hour:''}`};
 const por=c=>{const u=face(c);return`<span class="po">${C(c)[2]?`<img src="${ico('classicon_'+C(c)[2])}" alt="">`:''}${u&&!NP.has(u)?`<img data-p src="${esc(u)}" alt="">`:''}</span>`};
 document.addEventListener('error',e=>{const t=e.target;if(t.matches?.('img[data-p]')){NP.add(t.getAttribute('src'));(t.closest('.vi')||t.closest('.fig')||t).remove()}},true);
 /* Perso en pied, avec son équipement */
 const figi=(c,v)=>{const u=face(c,'main',v);return u&&!NP.has(u)?`<span class="fig" style="display:block"><img data-p src="${esc(u)}" alt=""></span>`:''};
-const fig=c=>{const m=figi(c,iv??0),l=IV.map((x,k)=>[k,figi(c,k)]).filter(x=>x[1]);if(l.length<2)return m;
+const fig=c=>{const m=figi(c,iv??0);if(g==='r')return m;const l=IV.map((x,k)=>[k,figi(c,k)]).filter(x=>x[1]);if(l.length<2)return m;
   return m+(iv===null||ivo?`<p class="soft sm">Touche l’image qui montre ton équipement actuel. Elle servira pour tous tes personnages.</p><div class="vs">${l.map(([k,h])=>`<button class="vi" data-a="img" data-v="${k}" aria-pressed="${k===iv}">${h}${IV[k][0]}</button>`).join('')}</div>`:'<button class="lk" data-a="imgs" style="margin-bottom:8px">Changer d’image</button>')};
 const TB=[['eq','Équipement'],['bd','Build'],['bag','Sacs'],['prof','Métiers'],['qu','Quêtes'],['rep','Réputations']];
 function vCh(c){
