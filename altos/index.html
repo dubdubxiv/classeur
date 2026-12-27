@@ -10,11 +10,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Altos">
-<meta name="theme-color" content="#0f3a57">
+<meta name="theme-color" content="#14212c">
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
 <style>
-:root{color-scheme:dark;--bg:#2b2217;--up:#1f180f;--slot:#120d07;--line:#5e4a2b;--ink:#f6ecd6;--soft:#cdb88f;--gold:#f7cf67;--on:#f8efda;--rim:#a5813f;--cream:#f5e2b3;--disp:Optima,Candara,"Gill Sans","Noto Sans",sans-serif;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--q0:#a3a3a3;--q1:#fff;--q2:#3fe03f;--q3:#5aa9ff;--q4:#c67bff;--q5:#ff9a3c}
+:root{color-scheme:dark;--bg:#14212c;--up:#1d2f3d;--slot:#0c151d;--line:#2f4759;--ink:#eef3f5;--soft:#9fb6c4;--gold:#f3cf72;--on:#231a00;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--q0:#a3a3a3;--q1:#fff;--q2:#3fe03f;--q3:#5aa9ff;--q4:#c67bff;--q5:#ff9a3c}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
@@ -86,40 +86,10 @@ dialog::backdrop{background:#000a}
 .tt{white-space:pre-line;font-size:15px;line-height:1.45}
 .tt .q{color:var(--gold)}.tt .q0{color:var(--q0)}.tt .q2{color:var(--q2)}.tt .q3{color:var(--q3)}.tt .q4{color:var(--q4)}.tt .q5{color:var(--q5)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);top:auto;bottom:calc(76px + var(--b));background:var(--ink);color:#101a22;border-radius:8px;padding:11px 16px;font-weight:600;width:max-content;max-width:calc(100% - 32px);border:0;margin:0}
-/* Thème Forever : cuir, bleu profond, turquoise et cadres dorés. Décor original. */
-html{background:var(--bg)}
-body{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22240%22%20height%3D%22240%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.035%20.05%22%20numOctaves%3D%224%22%20seed%3D%227%22%20stitchTiles%3D%22stitch%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.78%20%200%200%200%200%20.62%20%200%200%200%200%20.38%20%200%200%200%20.5%20-.16%22/%3E%3C/filter%3E%3Crect%20width%3D%22240%22%20height%3D%22240%22%20filter%3D%22url%28%23n%29%22%20opacity%3D%22.3%22/%3E%3C/svg%3E") var(--bg);position:relative;min-height:100dvh}
-body::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:calc(230px + var(--t));background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20260%22%20preserveAspectRatio%3D%22xMidYMax%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230f3a57%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%231d5f7c%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233f7f86%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%232b2217%22%20stop-opacity%3D%220%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232b2217%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22800%22%20height%3D%22260%22%20fill%3D%22url%28%23a%29%22/%3E%3Cpath%20d%3D%22M0%20190%2070%20120%20110%20150%20190%2070%20250%20140%20300%20105%20380%20180%20450%2095%20500%20130%20560%2060%20640%20150%20700%20110%20800%20185V260H0z%22%20fill%3D%22%23174a63%22/%3E%3Cpath%20d%3D%22M190%2070%20212%2096%20196%20104%20184%2092%20168%2098%20174%2086zM560%2060%20584%2088%20566%2096%20552%2084%20532%2094zM450%2095%20468%20108%20452%20116%20436%20112z%22%20fill%3D%22%236fa6ad%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M0%20215%2090%20165%20170%20205%20260%20150%20350%20210%20430%20170%20520%20212%20610%20160%20700%20205%20800%20170V260H0z%22%20fill%3D%22%23123a45%22/%3E%3Cpath%20d%3D%22M0%20235%20C120%20200%20220%20238%20340%20218%20S600%20200%20800%20232V260H0z%22%20fill%3D%22%2323301f%22/%3E%3Crect%20width%3D%22800%22%20height%3D%22260%22%20fill%3D%22url%28%23b%29%22/%3E%3C/svg%3E") center bottom/cover}
-body{isolation:isolate}
-h1,h2,.hd h1,.al strong,.tabs button,.btn,.dh h2{font-family:var(--disp)}
-h1{font-size:31px;text-shadow:0 2px 6px #0009}
-h1,h2{color:var(--cream)}
-.top .soft,.hd .soft,.facts dt{color:#dfe7dc;text-shadow:0 1px 3px #000b}
-.sec dt{color:var(--soft)}
-.top .mo,.facts .mo,.facts dd{text-shadow:0 1px 3px #000b}
-.mo i{box-shadow:inset 0 1px 1px #fff8,inset 0 -1px 1px #0006}
-.al{padding:12px;margin-bottom:10px;border:1px solid var(--rim);border-radius:4px;background:linear-gradient(#33281af2,#1d160df2);box-shadow:inset 0 0 0 2px #1a130a,inset 0 0 0 3px #6b532c,0 3px 8px #0007}
-.al strong{grid-column:2/4;font-size:20px;text-shadow:0 1px 2px #000}
-.al>small{grid-area:2/2}.al>.mo{grid-area:2/3}
-.al>img,.al>.ph{border-radius:4px;box-shadow:0 0 0 1px #000}
-.xp{height:9px;border:1px solid var(--rim);border-radius:2px;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 1px),#000a calc(10% - 1px) 10%),var(--slot)}
-.xp i{background:linear-gradient(#b58bf0,#6a3fb5)}.xp b{background:linear-gradient(#5d9be0,#29589a)}
-.bar{height:13px;border:1px solid var(--rim);border-radius:2px}
-.bar i{background:linear-gradient(#fff6,#fff0 45%,#0005),var(--bc,#c98f2c)}
-.sl{border-radius:3px;box-shadow:0 0 0 1px #000,inset 0 0 6px #000}
-.sl img{box-shadow:inset 0 0 6px #000}
-.tabs{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22240%22%20height%3D%22240%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.035%20.05%22%20numOctaves%3D%224%22%20seed%3D%227%22%20stitchTiles%3D%22stitch%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.78%20%200%200%200%200%20.62%20%200%200%200%200%20.38%20%200%200%200%20.5%20-.16%22/%3E%3C/filter%3E%3Crect%20width%3D%22240%22%20height%3D%22240%22%20filter%3D%22url%28%23n%29%22%20opacity%3D%22.3%22/%3E%3C/svg%3E") var(--bg);border-bottom:1px solid var(--rim)}
-.tabs button{font-size:17px}
-.tabs [aria-pressed=true]{color:var(--gold)}
-input[type=search],select{border-color:var(--rim);border-radius:4px}
-.btn{border:1px solid var(--rim);border-radius:4px;font-size:18px;color:var(--gold);background:linear-gradient(#3d3020,#241b10);box-shadow:inset 0 0 0 2px #1a130a,inset 0 0 0 3px #6b532c}
-.go{color:var(--on);background:linear-gradient(#24837a,#125049);box-shadow:inset 0 0 0 2px #0a2b28,inset 0 0 0 3px #4fa79c;text-shadow:0 1px 2px #0009}
-.btn:active{filter:brightness(1.2)}
-nav{background:linear-gradient(#33281a,#171108);border-top:2px solid var(--rim);box-shadow:0 -4px 12px #0008}
-nav [aria-current=page]{color:var(--gold);text-shadow:0 0 10px #f7cf6788}
-dialog{background:#0a1022;border:2px solid var(--rim);border-bottom:0;border-radius:8px 8px 0 0;box-shadow:inset 0 0 0 1px #000,inset 0 3px 0 -1px var(--qc,var(--line))}
-#toast{background:#1a130a;color:var(--cream);border:1px solid var(--rim);border-radius:4px}
-.al:last-of-type+p{border-top:0!important}
+/* Boutons à cadre doré */
+.btn{border:1px solid #a5813f;border-radius:4px;font-family:Optima,Candara,"Gill Sans","Noto Sans",sans-serif;font-size:18px;color:#f7cf67;background:linear-gradient(#3d3020,#241b10);box-shadow:inset 0 0 0 2px #1a130a,inset 0 0 0 3px #6b532c}
+.go{color:#231a00;background:linear-gradient(#fbdc86,#d9a53a);box-shadow:inset 0 0 0 2px #7a5a1e,inset 0 0 0 3px #ffeab0}
+.btn:active{filter:brightness(1.15)}
 </style>
 </head>
 <body>
@@ -228,7 +198,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg
 const xpb=c=>{if(c.lvl>=60||!c.mx)return'';const a=c.xp/c.mx*100,r=Math.min(100-a,c.rest/c.mx*100);return`<span class="xp"><i style="width:${a}%"></i><b style="width:${r}%"></b></span>`};
 const stamp=()=>new Date(S.at*1e3).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 
-function vAl(){return`${demo?'<p class="soft" style="padding-bottom:14px">Exemple avec des personnages inventés. <button data-a="quit" style="color:var(--gold);font-weight:600">Quitter</button></p>':''}<div class="top"><div><h1>Mes personnages</h1><p class="soft sm">Jeu enregistré le ${stamp()}</p></div>${money(S.ch.reduce((a,c)=>a+c.money,0))}</div>${S.ch.map(c=>`<button class="al" data-a="open" data-v="${esc(c.id)}" style="--c:${C(c)[1]}">${C(c)[2]?`<img src="${ico('classicon_'+C(c)[2])}" alt="" loading="lazy">`:'<span class="ph"></span>'}<strong>${esc(c.name)}</strong>${money(c.money)}<small>Niveau ${c.lvl}, ${esc(c.zone.replace(/ \([^)]*\)$/,''))}</small>${xpb(c)}<span class="ex"><span>Joué ${dur(c.played)}</span><span>Vu ${ago(c.t)}</span>${c.lvl<60&&c.mx?`<span>Repos ${Math.round(c.rest/c.mx*100)} %</span>`:''}</span></button>`).join('')}<p class="soft sm" style="border-top:1px solid var(--line);padding-top:14px">Temps de jeu total : ${dur(S.ch.reduce((a,c)=>a+c.played,0))}</p>`}
+function vAl(){return`${demo?'<p class="soft" style="padding-bottom:14px">Exemple avec des personnages inventés. <button data-a="quit" style="color:var(--gold);font-weight:600">Quitter</button></p>':''}<div class="top"><div><h1>Mes personnages</h1><p class="soft sm">Jeu enregistré le ${stamp()}</p></div>${money(S.ch.reduce((a,c)=>a+c.money,0))}</div>${S.ch.map(c=>`<button class="al" data-a="open" data-v="${esc(c.id)}" style="--c:${C(c)[1]}">${C(c)[2]?`<img src="${ico('classicon_'+C(c)[2])}" alt="" loading="lazy">`:'<span class="ph"></span>'}<strong>${esc(c.name)}</strong>${money(c.money)}<small>Niveau ${c.lvl}, ${esc(c.zone.replace(/ \([^)]*\)$/,''))}</small><span class="rt">${ago(c.t)}</span>${xpb(c)}<span class="ex"><span>Joué ${dur(c.played)}</span>${c.lvl<60&&c.mx?`<span>Repos ${Math.round(c.rest/c.mx*100)} %</span>`:''}</span></button>`).join('')}<p class="soft sm" style="border-top:1px solid var(--line);padding-top:14px">Temps de jeu total : ${dur(S.ch.reduce((a,c)=>a+c.played,0))}</p>`}
 const arm=c=>'https://worldofwarcraft.blizzard.com/fr-fr/forever/eu/armory/character/'+encodeURIComponent(c.name.trim().toLowerCase().replace(/\s+/g,'-'));
 const TB=[['eq','Équipement'],['bag','Sacs'],['prof','Métiers'],['qu','Quêtes'],['rep','Réputations']];
 function vCh(c){
@@ -248,7 +218,7 @@ function obList(){const m=where(),t=nrm(q.trim()),l=Object.entries(m).filter(([i
   return`<p class="soft sm" style="padding-bottom:6px">${l.length} objet${l.length>1?'s':''}</p>`+l.map(([i,o])=>{const w=wtx(o,who);return`<div class="it" style="--qc:var(--q${it(i)[1]})">${slot(i,1)}<button data-a="item" data-v="${i}" tabindex="-1"><strong>${esc(it(i)[0])}</strong><small>${w.map(([c,p,n])=>`<span style="color:${C(c)[1]}">${esc(c.name.split(' ')[0])}</span> ${p}${w.length>1?' '+n:''}`).join(', ')}</small></button><b class="num">${w.reduce((a,x)=>a+x[2],0)}</b></div>`}).join('')}
 const vOb=()=>`<h1>Objets</h1><div class="fl"><input type="search" id="q" value="${esc(q)}" placeholder="Rechercher un objet" aria-label="Rechercher un objet" autocomplete="off"><select id="who" aria-label="Personnage"><option value="">Tous les personnages</option>${S.ch.map(c=>`<option value="${esc(c.id)}" ${who===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div id="res">${obList()}</div>`;
 const how=`<ol><li>Connecte-toi sur chaque personnage, puis quitte le jeu : WoW n’enregistre qu’à ce moment-là.</li><li>Sur le PC, ouvre <code>_forever_ › WTF › Account › ton compte › SavedVariables</code>.</li><li>Mets les fichiers <code>DataStore…</code> dans un zip et envoie-le sur ton téléphone.</li><li>Choisis le zip ici.</li></ol>`;
-const vDa=()=>`<h1>${S&&!demo?'Mettre à jour':'Importe tes personnages'}</h1><div class="st">${S&&!demo?`<p>${S.ch.length} personnages, enregistrés par le jeu le ${stamp()}.</p>`:'<p class="soft">L’app lit ce qu’Altoholic a enregistré sur ton PC : or, équipement, sacs, banque, métiers, quêtes et réputations.</p>'}<button class="btn go" data-a="pick">Choisir le zip</button>${!S?'<button class="btn" data-a="demo">Voir un exemple</button>':''}<h2 style="margin-top:10px">Comment faire</h2>${how}<p class="soft sm">Tes personnages restent sur cet appareil. L’app demande seulement à Wowhead les noms et les icônes des objets, quêtes et recettes affichés.</p>${S&&!demo?'<button class="btn" data-a="wipe" data-ask>Effacer les données de cet appareil</button>':''}<p class="soft sm">Outil de fan, sans lien avec Blizzard Entertainment, Wowhead ni Altoholic.</p></div>`;
+const vDa=()=>`<h1>${S&&!demo?'Mettre à jour':'Importe tes personnages'}</h1><div class="st">${S&&!demo?`<p>${S.ch.length} personnages, enregistrés par le jeu le ${stamp()}.</p>`:'<p class="soft">L’app lit ce qu’Altoholic a enregistré sur ton PC : or, équipement, sacs, banque, métiers, quêtes et réputations.</p>'}<button class="btn go" data-a="pick">Choisir le zip</button>${!S?'<button class="btn" data-a="demo">Voir un exemple</button>':''}<h2 style="margin-top:10px">Comment faire</h2>${how}<p class="soft sm">Tes personnages restent sur cet appareil. L’app demande seulement à Wowhead les noms et les icônes des objets, quêtes et recettes affichés.</p>${S&&!demo?'<button class="btn" data-a="wipe" data-ask>Effacer les données de cet appareil</button>':''}<p class="soft sm">Outil de fan, sans lien avec Blizzard Entertainment, Wowhead ni Altoholic.</p></div>`;
 function draw(top){
   const c=S&&view==='al'&&S.ch.find(x=>x.id===cid),sc=document.querySelector('.tabs')?.scrollLeft||0;
   io.disconnect();$('app').innerHTML=!S||view==='da'?vDa():view==='ob'?vOb():c?vCh(c):vAl();
