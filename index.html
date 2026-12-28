@@ -58,7 +58,7 @@ nav button[aria-current=page]{background:var(--bg);color:var(--act)}
 <div class="head"><h1>Ma collection</h1><button class="rnd" id="dens"></button><button class="rnd" id="opt" aria-label="Réglages et sauvegarde"><svg class="i"><use href="#d"/></svg></button></div>
 <p class="soft sm" id="gsub" role="status"></p>
 <div id="ctools"><div class="row"><input id="q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans ma collection"><select id="fset" aria-label="Série"></select><select id="sort" aria-label="Trier"><option value="rar">Plus rares</option><option value="new">Plus récentes</option><option value="name">Nom</option><option value="num">Par série</option></select></div></div>
-<div class="grid" id="cgrid"></div>
+<p class="soft" id="cnone2" hidden>Aucune carte ne correspond.</p><div class="grid" id="cgrid"></div>
 <div class="none" id="gnone"><p class="soft">Scanne ta première carte : elle apparaît ici, les plus rares en premier.</p><button class="btn go" data-go="scan">Scanner une carte</button></div>
 </section>
 
@@ -68,7 +68,7 @@ nav button[aria-current=page]{background:var(--bg);color:var(--act)}
 <div id="vit" role="group" aria-label="Ma vitrine"></div><p class="soft sm" id="vth" hidden></p>
 <div id="sum" role="button" tabindex="0" aria-label="Voir le détail de la valeur"><div><div id="tot">0,00 €</div><p class="soft sm" id="sub"></p></div><svg id="chart" preserveAspectRatio="none" aria-hidden="true"></svg><svg class="i"><use href="#n"/></svg></div>
 <div id="goal" hidden></div>
-<div id="elist"><div class="ch"><h2>De la plus chère à la moins chère</h2></div><div class="grid" id="egrid"></div></div>
+<div id="elist"><div class="ch"><h2>Toutes mes cartes</h2></div><div class="row"><input id="eq" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans mes estimations"><select id="efset" aria-label="Série"></select><select id="esort" aria-label="Trier"><option value="val">Plus chères</option><option value="rar">Plus rares</option><option value="new">Plus récentes</option><option value="name">Nom</option><option value="num">Par série</option></select></div><p class="soft" id="enone" hidden>Aucune carte ne correspond.</p><div class="grid" id="egrid"></div></div>
 <div class="none" id="cnone"><p class="soft">Scanne ta première carte : elle apparaît ici avec son visuel officiel et sa cote Cardmarket.</p><button class="btn go" data-go="scan">Scanner une carte</button></div>
 </section>
 
@@ -114,7 +114,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><button class="btn" id="im2" style="width:100%;margin-bottom:14px">Importer une collection</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 28</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><button class="btn" id="im2" style="width:100%;margin-bottom:14px">Importer une collection</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 29</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -209,7 +209,7 @@ dialog::backdrop{background:#000b}
 .don{width:min(100%,250px);margin:auto;display:block}.dn1{fill:var(--ink);font-size:36px;font-weight:850;text-anchor:middle}.dn2{fill:var(--soft);font-size:14px;text-anchor:middle}
 .lgd{display:grid;grid-template-columns:12px minmax(0,1fr) auto 62px;gap:10px;align-items:center;text-align:start;min-height:36px;width:100%}.lgd i{width:12px;height:12px;border-radius:50%}.lgd b{text-align:end}
 .vbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end;min-height:190px}.vbar>div{display:grid;justify-items:center;gap:6px}.vbar i{width:100%;max-width:56px;background:var(--act);border-radius:8px 8px 0 0}.vbar span{font-size:13px;white-space:nowrap;letter-spacing:-.03em}
-#call{width:100%;margin-top:18px}#cgrid{margin-bottom:22px}#call:not([hidden]){margin:0 0 22px}
+#call{width:100%;margin-top:18px}#cgrid,#egrid{margin-bottom:22px}#call:not([hidden]){margin:0 0 22px}
 .rbtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;text-align:start}.rbtn svg.i{margin-left:auto;width:20px}
 .ry{display:inline-flex;align-items:center;justify-content:center;gap:1px;background:#fff;color:#17151c;border-radius:9px;padding:5px 7px;min-width:34px;font-size:14px}.ry svg{width:20px;height:20px;flex:none}
 .rl{background:#ffffff14;border:1px solid #fff2;border-radius:22px;padding:4px 14px}.ri{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-top:1px solid #fff2}.rl>div:first-child{border-top:0}.ri strong,.ri .sm,.rn strong,.rn .sm{display:block}.ri .ry{height:36px}.rn{padding:12px 0;border-top:1px solid #fff2}
@@ -493,15 +493,18 @@ function col(){
   $('sub').innerHTML=n?`${n} carte${n>1?'s':''}${r?` · <span style="color:var(--${pc<0?'down':'up'})">${pc>0?'+':''}${pc.toFixed(1).replace('.',',')} %</span> sur 30 j`:''}`:'Tendance Cardmarket';
   $('ctools').hidden=$('dens').hidden=$('gsub').hidden=!n;$('cnone').hidden=$('gnone').hidden=!!n;
   $('gsub').textContent=`${n} carte${n>1?'s':''}${S.cards.some(c=>c.r===undefined&&!rtry.has(c.id))?' · lecture des raretés…':''}`;
-  const sets=[...new Set(S.cards.map(c=>c.set))].sort((a,b)=>a.localeCompare(b,'fr')),was=$('fset').value;
-  $('fset').innerHTML='<option value="">Toutes séries</option>'+sets.map(s=>`<option>${esc(s)}</option>`).join('');if(sets.includes(was))$('fset').value=was;
-  const q=norm($('q').value),f=$('fset').value,by={rar:(a,b)=>ro2(a.r)-ro2(b.r)||(b.p||0)-(a.p||0)||b.t-a.t,new:(a,b)=>b.t-a.t,name:(a,b)=>a.name.localeCompare(b.name,'fr'),num:(a,b)=>a.set.localeCompare(b.set,'fr')||num(a.localId)-num(b.localId)};
-  const l=S.cards.filter(c=>(!f||c.set===f)&&(!q||norm(c.name+' '+c.localId+' '+c.set).includes(q))).sort(by[$('sort').value]);
-  const T=c=>tile(c,{k:c.k,q:c.q,g:c.g}),grp=$('sort').value==='num',sx=new Map((idx||[]).flatMap(e=>e.sets).map(x=>[x.id,x]));
-  $('sum').hidden=$('elist').hidden=!n;
-  $('egrid').innerHTML=S.cards.slice().sort((a,b)=>(b.p??-1)-(a.p??-1)||b.t-a.t).map(c=>tile(c,{k:c.k,q:c.q,g:c.g,price:c.p})).join('');
-  $('cgrid').innerHTML=grp?l.map((c,i)=>(i&&l[i-1].sid===c.sid&&l[i-1].set===c.set?'':setBar(sx.get(c.sid)||{id:c.sid,name:c.set}))+T(c)).join(''):l.map(T).join('');
-  if(grp&&!idx)index().then(()=>{if(tab==='gal'&&$('sort').value==='num')col()}).catch(()=>{});heal();
+  const sets=[...new Set(S.cards.map(c=>c.set))].sort((a,b)=>a.localeCompare(b,'fr')),sx=new Map((idx||[]).flatMap(e=>e.sets).map(x=>[x.id,x]));
+  const by={rar:(a,b)=>ro2(a.r)-ro2(b.r)||(b.p||0)-(a.p||0)||b.t-a.t,val:(a,b)=>(b.p??-1)-(a.p??-1)||b.t-a.t,new:(a,b)=>b.t-a.t,name:(a,b)=>a.name.localeCompare(b.name,'fr'),num:(a,b)=>a.set.localeCompare(b.set,'fr')||num(a.localId)-num(b.localId)};
+  /* même recherche, même filtre et même tri pour Collection (sans prix) et Estimation (avec prix) */
+  const list=(qi,fi,si,gi,price)=>{
+    const F=$(fi),was=F.value;F.innerHTML='<option value="">Toutes séries</option>'+sets.map(s=>`<option>${esc(s)}</option>`).join('');if(sets.includes(was))F.value=was;
+    const q=norm($(qi).value),f=F.value,grp=$(si).value==='num',T=c=>tile(c,{k:c.k,q:c.q,g:c.g,...(price?{price:c.p}:{})});
+    const l=S.cards.filter(c=>(!f||c.set===f)&&(!q||norm(c.name+' '+c.localId+' '+c.set).includes(q))).sort(by[$(si).value]);
+    $(gi).innerHTML=grp?l.map((c,i)=>(i&&l[i-1].sid===c.sid&&l[i-1].set===c.set?'':setBar(sx.get(c.sid)||{id:c.sid,name:c.set}))+T(c)).join(''):l.map(T).join('');
+    if(grp&&!idx)index().then(()=>{if((tab==='gal'||tab==='col')&&$(si).value==='num')col()}).catch(()=>{});return l.length;
+  };
+  $('cnone2').hidden=!n||!!list('q','fset','sort','cgrid',false);$('enone').hidden=!n||!!list('eq','efset','esort','egrid',true);
+  $('sum').hidden=$('elist').hidden=!n;heal();
   vitrine();const g2=S.dz===2;$('cgrid').classList.toggle('g2',g2);$('egrid').classList.toggle('g2',g2);$('dens').innerHTML=`<svg class="i"><use href="#${g2?'g9':'g4'}"/></svg>`;$('dens').setAttribute('aria-label',g2?'Afficher des cartes plus petites':'Afficher des cartes plus grandes');
   const u=new Set(S.cards.map(c=>c.id)).size,P=[5,10,25,50,100,200,350,500,750,1000,1500,2000,3000,5000,10000],k=P.findIndex(x=>x>u);
   $('goal').hidden=!n||k<0;if(k>=0)$('goal').innerHTML=`<span>${u} carte${u>1?'s':''} différente${u>1?'s':''}</span><span class="bar2"><i style="width:${u/P[k]*100}%"></i></span><span>${P[k]}</span>`;
@@ -534,7 +537,7 @@ function chart(){
   let d=`M0 ${y(vs[0])}`;for(let i=1;i<vs.length;i++){const m=(x(i-1)+x(i))/2;d+=` C${m} ${y(vs[i-1])} ${m} ${y(vs[i])} ${x(i)} ${y(vs[i])}`}
   s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=`<path d="${d} V${h} H0Z" fill="var(--cs)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--cs)" stroke-width="3"/>`;
 }
-for(const i of['q','fset','sort'])$(i).addEventListener('input',col);
+for(const i of['q','fset','sort','eq','efset','esort'])$(i).addEventListener('input',col);
 const ro=new ResizeObserver(chart);ro.observe($('sum'));
 $('sum').onclick=e=>{if(!e.target.closest('[data-card]'))go('val')};$('sum').onkeydown=e=>{if(e.target===$('sum')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('val')}};
 $('maj').onclick=()=>refresh(true);
