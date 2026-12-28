@@ -117,7 +117,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 24</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><button class="btn" id="im2" style="width:100%;margin-bottom:14px">Importer une collection</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 25</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -1186,10 +1186,10 @@ async function exporter(){
   if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});ok()}catch(e){if(e.name!=='AbortError')toast('Export impossible, réessaie')}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);ok();
 }
-$('opt').onclick=()=>{show(`<h2>Réglages et sauvegarde</h2><p>Ta collection est enregistrée sur cet iPhone uniquement. Ajoute l'app à l'écran d'accueil : sinon Safari peut effacer ses données après 7 jours sans visite. Un rappel s'affiche si tes derniers ajouts n'ont pas été exportés depuis 7 jours.</p><p class="soft">${S.exp?'Dernier export : '+new Date(S.exp).toLocaleDateString('fr-FR'):'Aucun export pour l’instant'}</p><h2 style="font-size:19px">Ambiance</h2><div class="two"><button class="btn" data-th="" aria-pressed="${!S.th}">Tapis</button><button class="btn" data-th="nuit" aria-pressed="${S.th==='nuit'}">Nuit</button></div><button class="btn go" id="ex">Exporter ma collection</button><button class="btn" id="im2">Importer une sauvegarde</button><p class="soft sm">Visuels, noms et cotes : TCGdex, prix Cardmarket. Application personnelle, non affiliée à Pokémon, Nintendo ou Cardmarket.</p>`);
+$('opt').onclick=()=>{show(`<h2>Réglages et sauvegarde</h2><p>Ta collection est enregistrée sur cet iPhone uniquement. Ajoute l'app à l'écran d'accueil : sinon Safari peut effacer ses données après 7 jours sans visite. Un rappel s'affiche si tes derniers ajouts n'ont pas été exportés depuis 7 jours.</p><p class="soft">${S.exp?'Dernier export : '+new Date(S.exp).toLocaleDateString('fr-FR'):'Aucun export pour l’instant'}</p><h2 style="font-size:19px">Ambiance</h2><div class="two"><button class="btn" data-th="" aria-pressed="${!S.th}">Tapis</button><button class="btn" data-th="nuit" aria-pressed="${S.th==='nuit'}">Nuit</button></div><button class="btn go" id="ex">Exporter ma collection</button><p class="soft sm">Pour importer une sauvegarde, va dans l’onglet Ajouter.</p><p class="soft sm">Visuels, noms et cotes : TCGdex, prix Cardmarket. Application personnelle, non affiliée à Pokémon, Nintendo ou Cardmarket.</p>`);
   dlg.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{S.th=b.dataset.th;theme();save();dlg.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-  $('ex').onclick=exporter;
-  $('im2').onclick=()=>$('imp').click()};
+  $('ex').onclick=exporter};
+$('im2').onclick=()=>$('imp').click();
 $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const o=JSON.parse(await f.text());if(!Array.isArray(o.cards)||!o.cards.every(c=>c&&typeof c.k==='string'&&typeof c.id==='string'&&typeof c.name==='string'))throw 0;
     let n=0;for(const c of o.cards)if(!S.cards.some(x=>x.k===c.k)){S.cards.push({...c,set:String(c.set||''),q:Math.max(1,+c.q||1),p:typeof c.p==='number'?c.p:null});n++}
