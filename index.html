@@ -57,7 +57,7 @@ nav button[aria-current=page]{background:var(--bg);color:var(--act)}
 <section class="view" id="v-gal">
 <div class="head"><h1>Ma collection</h1><button class="rnd" id="dens"></button><button class="rnd" id="opt" aria-label="Réglages et sauvegarde"><svg class="i"><use href="#d"/></svg></button></div>
 <p class="soft sm" id="gsub" role="status"></p>
-<div id="ctools"><div class="row"><input id="q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans ma collection"><select id="fset" aria-label="Série"></select><select id="sort" aria-label="Trier"><option value="rar">Plus rares</option><option value="new">Plus récentes</option><option value="val">Plus chères</option><option value="name">Nom</option><option value="num">Par série</option></select></div></div>
+<div id="ctools"><div class="row"><input id="q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans ma collection"><select id="fset" aria-label="Série"></select><select id="sort" aria-label="Trier"><option value="rar">Plus rares</option><option value="new">Plus récentes</option><option value="name">Nom</option><option value="num">Par série</option></select></div></div>
 <div class="grid" id="cgrid"></div>
 <div class="none" id="gnone"><p class="soft">Scanne ta première carte : elle apparaît ici, les plus rares en premier.</p><button class="btn go" data-go="scan">Scanner une carte</button></div>
 </section>
@@ -68,6 +68,7 @@ nav button[aria-current=page]{background:var(--bg);color:var(--act)}
 <div id="vit" role="group" aria-label="Ma vitrine"></div><p class="soft sm" id="vth" hidden></p>
 <div id="sum" role="button" tabindex="0" aria-label="Voir le détail de la valeur"><div><div id="tot">0,00 €</div><p class="soft sm" id="sub"></p></div><svg id="chart" preserveAspectRatio="none" aria-hidden="true"></svg><svg class="i"><use href="#n"/></svg></div>
 <div id="goal" hidden></div>
+<div id="elist"><div class="ch"><h2>De la plus chère à la moins chère</h2></div><div class="grid" id="egrid"></div></div>
 <div class="none" id="cnone"><p class="soft">Scanne ta première carte : elle apparaît ici avec son visuel officiel et sa cote Cardmarket.</p><button class="btn go" data-go="scan">Scanner une carte</button></div>
 </section>
 
@@ -113,7 +114,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><button class="btn" id="im2" style="width:100%;margin-bottom:14px">Importer une collection</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 27</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><button class="btn" id="im2" style="width:100%;margin-bottom:14px">Importer une collection</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 28</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -494,13 +495,14 @@ function col(){
   $('gsub').textContent=`${n} carte${n>1?'s':''}${S.cards.some(c=>c.r===undefined&&!rtry.has(c.id))?' · lecture des raretés…':''}`;
   const sets=[...new Set(S.cards.map(c=>c.set))].sort((a,b)=>a.localeCompare(b,'fr')),was=$('fset').value;
   $('fset').innerHTML='<option value="">Toutes séries</option>'+sets.map(s=>`<option>${esc(s)}</option>`).join('');if(sets.includes(was))$('fset').value=was;
-  const q=norm($('q').value),f=$('fset').value,by={rar:(a,b)=>ro2(a.r)-ro2(b.r)||(b.p||0)-(a.p||0)||b.t-a.t,new:(a,b)=>b.t-a.t,val:(a,b)=>(b.p||0)-(a.p||0),name:(a,b)=>a.name.localeCompare(b.name,'fr'),num:(a,b)=>a.set.localeCompare(b.set,'fr')||num(a.localId)-num(b.localId)};
+  const q=norm($('q').value),f=$('fset').value,by={rar:(a,b)=>ro2(a.r)-ro2(b.r)||(b.p||0)-(a.p||0)||b.t-a.t,new:(a,b)=>b.t-a.t,name:(a,b)=>a.name.localeCompare(b.name,'fr'),num:(a,b)=>a.set.localeCompare(b.set,'fr')||num(a.localId)-num(b.localId)};
   const l=S.cards.filter(c=>(!f||c.set===f)&&(!q||norm(c.name+' '+c.localId+' '+c.set).includes(q))).sort(by[$('sort').value]);
-  const T=c=>tile(c,{k:c.k,q:c.q,g:c.g,price:c.p}),grp=$('sort').value==='num',sx=new Map((idx||[]).flatMap(e=>e.sets).map(x=>[x.id,x]));
-  $('sum').hidden=!n;
+  const T=c=>tile(c,{k:c.k,q:c.q,g:c.g}),grp=$('sort').value==='num',sx=new Map((idx||[]).flatMap(e=>e.sets).map(x=>[x.id,x]));
+  $('sum').hidden=$('elist').hidden=!n;
+  $('egrid').innerHTML=S.cards.slice().sort((a,b)=>(b.p??-1)-(a.p??-1)||b.t-a.t).map(c=>tile(c,{k:c.k,q:c.q,g:c.g,price:c.p})).join('');
   $('cgrid').innerHTML=grp?l.map((c,i)=>(i&&l[i-1].sid===c.sid&&l[i-1].set===c.set?'':setBar(sx.get(c.sid)||{id:c.sid,name:c.set}))+T(c)).join(''):l.map(T).join('');
   if(grp&&!idx)index().then(()=>{if(tab==='gal'&&$('sort').value==='num')col()}).catch(()=>{});heal();
-  vitrine();const g2=S.dz===2;$('cgrid').classList.toggle('g2',g2);$('dens').innerHTML=`<svg class="i"><use href="#${g2?'g9':'g4'}"/></svg>`;$('dens').setAttribute('aria-label',g2?'Afficher des cartes plus petites':'Afficher des cartes plus grandes');
+  vitrine();const g2=S.dz===2;$('cgrid').classList.toggle('g2',g2);$('egrid').classList.toggle('g2',g2);$('dens').innerHTML=`<svg class="i"><use href="#${g2?'g9':'g4'}"/></svg>`;$('dens').setAttribute('aria-label',g2?'Afficher des cartes plus petites':'Afficher des cartes plus grandes');
   const u=new Set(S.cards.map(c=>c.id)).size,P=[5,10,25,50,100,200,350,500,750,1000,1500,2000,3000,5000,10000],k=P.findIndex(x=>x>u);
   $('goal').hidden=!n||k<0;if(k>=0)$('goal').innerHTML=`<span>${u} carte${u>1?'s':''} différente${u>1?'s':''}</span><span class="bar2"><i style="width:${u/P[k]*100}%"></i></span><span>${P[k]}</span>`;
   remind();chart();
