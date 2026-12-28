@@ -114,7 +114,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><button class="btn" id="im2" style="width:100%;margin-bottom:14px">Importer une collection</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 29</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><button class="btn" id="im2" style="width:100%;margin-bottom:14px">Importer une collection</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 30</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -487,6 +487,10 @@ const setBar=(x,sub='')=>{const h=owned(x.id),n=x.n||0;return`<button class="set
 document.addEventListener('click',e=>{const b=e.target.closest('[data-goset]');if(!b||!b.dataset.goset)return;if(dlg.open)dlg.close();if(!$('scan').hidden)closeScan();$('dq').value='';setId=b.dataset.goset;go('dec');openSet(setId)});
 
 /* ---------- collection ---------- */
+/* série et tri choisis dans chaque onglet : gardés d'une ouverture à l'autre, pas la recherche */
+const VU={};try{Object.assign(VU,JSON.parse(localStorage.getItem('vues1'))||{})}catch{}
+for(const i of['sort','esort'])if([...$(i).options].some(o=>o.value===VU[i]))$(i).value=VU[i];
+for(const i of['fset','sort','efset','esort'])$(i).addEventListener('input',()=>{VU[i]=$(i).value;try{localStorage.setItem('vues1',JSON.stringify(VU))}catch{}});
 function col(){
   const n=S.cards.reduce((t,c)=>t+c.q,0),v=total(),ref=S.cards.filter(c=>c.p&&c.a30),r=ref.reduce((t,c)=>t+c.a30*c.q,0),pc=r?(ref.reduce((t,c)=>t+c.p*c.q,0)/r-1)*100:0;
   $('tot').textContent=eur(v);
@@ -497,7 +501,7 @@ function col(){
   const by={rar:(a,b)=>ro2(a.r)-ro2(b.r)||(b.p||0)-(a.p||0)||b.t-a.t,val:(a,b)=>(b.p??-1)-(a.p??-1)||b.t-a.t,new:(a,b)=>b.t-a.t,name:(a,b)=>a.name.localeCompare(b.name,'fr'),num:(a,b)=>a.set.localeCompare(b.set,'fr')||num(a.localId)-num(b.localId)};
   /* même recherche, même filtre et même tri pour Collection (sans prix) et Estimation (avec prix) */
   const list=(qi,fi,si,gi,price)=>{
-    const F=$(fi),was=F.value;F.innerHTML='<option value="">Toutes séries</option>'+sets.map(s=>`<option>${esc(s)}</option>`).join('');if(sets.includes(was))F.value=was;
+    const F=$(fi),was=VU[fi]||'';F.innerHTML='<option value="">Toutes séries</option>'+sets.map(s=>`<option>${esc(s)}</option>`).join('');if(sets.includes(was))F.value=was;
     const q=norm($(qi).value),f=F.value,grp=$(si).value==='num',T=c=>tile(c,{k:c.k,q:c.q,g:c.g,...(price?{price:c.p}:{})});
     const l=S.cards.filter(c=>(!f||c.set===f)&&(!q||norm(c.name+' '+c.localId+' '+c.set).includes(q))).sort(by[$(si).value]);
     $(gi).innerHTML=grp?l.map((c,i)=>(i&&l[i-1].sid===c.sid&&l[i-1].set===c.set?'':setBar(sx.get(c.sid)||{id:c.sid,name:c.set}))+T(c)).join(''):l.map(T).join('');
