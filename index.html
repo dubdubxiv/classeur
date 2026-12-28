@@ -55,7 +55,7 @@ nav button[aria-current=page]{background:var(--bg);color:var(--act)}
 .none{text-align:center;padding:9vh 20px}.none p{max-width:26em;margin:0 auto 18px}
 </style>
 <section class="view" id="v-gal">
-<div class="head"><h1>Ma collection</h1><button class="rnd" id="dens"></button></div>
+<div class="head"><h1>Ma collection</h1><button class="rnd" id="dens"></button><button class="rnd" id="opt" aria-label="Réglages et sauvegarde"><svg class="i"><use href="#d"/></svg></button></div>
 <p class="soft sm" id="gsub" role="status"></p>
 <div id="ctools"><div class="row"><input id="q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans ma collection"><select id="fset" aria-label="Série"></select><select id="sort" aria-label="Trier"><option value="rar">Plus rares</option><option value="new">Plus récentes</option><option value="val">Plus chères</option><option value="name">Nom</option><option value="num">Par série</option></select></div></div>
 <div class="grid" id="cgrid"></div>
@@ -63,7 +63,7 @@ nav button[aria-current=page]{background:var(--bg);color:var(--act)}
 </section>
 
 <section class="view" id="v-col" hidden>
-<div class="head"><h1>Estimation</h1><button class="rnd" id="maj" aria-label="Actualiser les cotes"><svg class="i"><use href="#r"/></svg></button><button class="rnd" id="opt" aria-label="Réglages et sauvegarde"><svg class="i"><use href="#d"/></svg></button></div>
+<div class="head"><h1>Estimation</h1><button class="rnd" id="maj" aria-label="Actualiser les cotes"><svg class="i"><use href="#r"/></svg></button></div>
 <div id="remind" hidden><strong>Pense à sauvegarder</strong><span id="rtxt"></span><div class="two"><button class="btn" id="rgo">Exporter</button><button class="btn" id="rlater">Demain</button></div></div>
 <div id="vit" role="group" aria-label="Ma vitrine"></div><p class="soft sm" id="vth" hidden></p>
 <div id="sum" role="button" tabindex="0" aria-label="Voir le détail de la valeur"><div><div id="tot">0,00 €</div><p class="soft sm" id="sub"></p></div><svg id="chart" preserveAspectRatio="none" aria-hidden="true"></svg><svg class="i"><use href="#n"/></svg></div>
@@ -113,7 +113,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><button class="btn" id="im2" style="width:100%;margin-bottom:14px">Importer une collection</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 26</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><button class="btn" id="im2" style="width:100%;margin-bottom:14px">Importer une collection</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 27</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
