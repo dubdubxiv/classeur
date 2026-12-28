@@ -40,8 +40,9 @@ h2{font-size:19px;margin:28px 0 12px}
 .l{display:flex;gap:6px;justify-content:space-between;font-size:14px;margin-top:7px}
 .l span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .p{color:var(--act);font-weight:650}
-nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--b));width:min(420px,calc(100% - 32px));display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--box) 96%,transparent);border:1px solid var(--line);box-shadow:0 10px 30px #0007;border-radius:36px;padding:5px}
+nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--b));width:min(420px,calc(100% - 32px));display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--box) 96%,transparent);border:1px solid var(--line);box-shadow:0 10px 30px #0007;border-radius:36px;padding:5px}
 nav button{display:grid;place-items:center;gap:1px;height:58px;border-radius:30px;font-size:12px;font-weight:600}
+nav button{letter-spacing:-.01em}
 nav button[aria-current=page]{background:var(--bg);color:var(--act)}
 #toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:calc(16px + var(--t));background:var(--ink);color:#17151c;border-radius:16px;padding:11px 18px;font-weight:600;width:max-content;max-width:calc(100% - 32px)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -53,8 +54,18 @@ nav button[aria-current=page]{background:var(--bg);color:var(--act)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.row input{grid-column:1/-1}
 .none{text-align:center;padding:9vh 20px}.none p{max-width:26em;margin:0 auto 18px}
 </style>
-<section class="view" id="v-col">
-<div class="head"><h1>Ma collection</h1><button class="rnd" id="maj" aria-label="Actualiser les cotes"><svg class="i"><use href="#r"/></svg></button><button class="rnd" id="opt" aria-label="Réglages et sauvegarde"><svg class="i"><use href="#d"/></svg></button></div>
+<style>
+.rh{display:flex;align-items:center;gap:10px;margin:30px 0 14px}.rh h2{margin:0;flex:1}.rh .ry{padding:4px 6px}#gbody .rh:first-child{margin-top:4px}
+</style>
+<section class="view" id="v-gal">
+<div class="head"><h1>Ma collection</h1></div>
+<p class="soft sm" id="gsub" role="status"></p>
+<div id="gbody"></div>
+<div class="none" id="gnone"><p class="soft">Scanne ta première carte : elle apparaît ici, les plus rares en premier.</p><button class="btn go" data-go="scan">Scanner une carte</button></div>
+</section>
+
+<section class="view" id="v-col" hidden>
+<div class="head"><h1>Estimation</h1><button class="rnd" id="maj" aria-label="Actualiser les cotes"><svg class="i"><use href="#r"/></svg></button><button class="rnd" id="opt" aria-label="Réglages et sauvegarde"><svg class="i"><use href="#d"/></svg></button></div>
 <div id="remind" hidden><strong>Pense à sauvegarder</strong><span id="rtxt"></span><div class="two"><button class="btn" id="rgo">Exporter</button><button class="btn" id="rlater">Demain</button></div></div>
 <div id="vit" role="group" aria-label="Ma vitrine"></div><p class="soft sm" id="vth" hidden></p>
 <div id="sum" role="button" tabindex="0" aria-label="Voir le détail de la valeur"><div><div id="tot">0,00 €</div><p class="soft sm" id="sub"></p></div><svg id="chart" preserveAspectRatio="none" aria-hidden="true"></svg><svg class="i"><use href="#n"/></svg></div>
@@ -106,12 +117,12 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 23</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 24</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
 <section class="view" id="v-val" hidden>
-<div class="head"><button class="rnd" data-go="col" aria-label="Retour à ma collection"><svg class="i"><use href="#b"/></svg></button><h1>Valeur de ma collection</h1></div>
+<div class="head"><button class="rnd" data-go="col" aria-label="Retour à l’estimation"><svg class="i"><use href="#b"/></svg></button><h1>Valeur de ma collection</h1></div>
 <div id="vbody"></div>
 </section>
 
@@ -311,6 +322,7 @@ summary{font-size:19px;font-weight:700}.st{border:0!important;background:none!im
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="s" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/></symbol>
+<symbol id="e" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-4 3 3 5-6"/></symbol>
 <symbol id="k" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 3v13"/></symbol>
 <symbol id="l" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></symbol>
 <symbol id="v" viewBox="0 0 24 24"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/></symbol>
@@ -409,8 +421,8 @@ const en=p=>get('../en/'+p);
 async function fill(cs,id){if(cs.every(c=>c.image))return cs;const d=await en('sets/'+encodeURIComponent(id)).catch(()=>null);if(!d)return cs;const m=new Map(d.cards.map(c=>[c.id,c.image]));return cs.map(c=>c.image?c:{...c,image:m.get(c.id)})}
 const tried=new Set;
 async function card(id){const c=await get('cards/'+encodeURIComponent(id));if(c.image)return c;const f=await en('cards/'+encodeURIComponent(id)).catch(()=>null);return f?.image?{...c,image:f.image}:c}
-async function heal(){let n=0;for(const id of new Set(S.cards.filter(c=>!c.image&&!tried.has(c.sid)).map(c=>c.sid))){tried.add(id);for(const c of await fill(S.cards.filter(c=>c.sid===id&&!c.image),id))if(c.image){for(const o of S.cards)if(o.id===c.id)o.image=c.image;n++}}if(n){save();if(tab==='col')col()}}
-const tile=(c,o={})=>`<button class="c ${o.cls||''}" data-card="${esc(c.id)}"${o.k?` data-k="${esc(o.k)}"`:''}>${im(c,'low',o.q>1||o.g?`<b>${o.g?esc(o.g.s+' '+o.g.n):''}${o.g&&o.q>1?' ':''}${o.q>1?'×'+o.q:''}</b>`:'')}<div class="l"><span>${esc(c.name)}</span><span class="soft">${esc(c.localId)}</span></div>${o.price!==undefined?`<div class="p">${eur(o.price)}</div>`:''}</button>`;
+async function heal(){let n=0;for(const id of new Set(S.cards.filter(c=>!c.image&&!tried.has(c.sid)).map(c=>c.sid))){tried.add(id);for(const c of await fill(S.cards.filter(c=>c.sid===id&&!c.image),id))if(c.image){for(const o of S.cards)if(o.id===c.id)o.image=c.image;n++}}if(n){save();if(tab==='col'||tab==='gal')col()}}
+const tile=(c,o={})=>`<button class="c ${o.cls||''}" data-card="${esc(c.id)}"${o.k?` data-k="${esc(o.k)}"`:''}>${im(c,o.hi?'high':'low',o.q>1||o.g?`<b>${o.g?esc(o.g.s+' '+o.g.n):''}${o.g&&o.q>1?' ':''}${o.q>1?'×'+o.q:''}</b>`:'')}<div class="l"><span>${esc(c.name)}</span><span class="soft">${esc(c.localId)}</span></div>${o.price!==undefined?`<div class="p">${eur(o.price)}</div>`:''}</button>`;
 
 /* ---------- données ---------- */
 const KEY='classeur1';let S={cards:[],hist:[],books:[],maj:''};
@@ -437,27 +449,28 @@ function rec(o){if(o.p==null||o.g)return;const h=o.h||=[],d=dn(),a=h.at(-1),b=h.
 function add(c,v,q=1,etat='Near Mint',g=null){
   const k=c.id+'|'+v+(g?'|'+g.s+g.n:''),z=quote(c,v);let o=S.cards.find(x=>x.k===k);
   if(o){o.q+=q;if(g){if(g.p!=null)o.p=g.p}else{o.p=z.p??o.p;o.a7=z.a7??null;o.a1=z.a1??null}}
-  else S.cards.push(o={k,id:c.id,name:c.name,localId:c.localId,image:c.image,set:c.set?.name||'',sid:c.set?.id||'',v,etat,q,p:g?g.p:z.p??null,a30:g?null:z.a30??null,a7:g?null:z.a7??null,a1:g?null:z.a1??null,t:Date.now(),...(g?{g:{s:g.s,n:g.n}}:{})});
+  else S.cards.push(o={k,id:c.id,name:c.name,localId:c.localId,image:c.image,set:c.set?.name||'',sid:c.set?.id||'',v,etat,q,p:g?g.p:z.p??null,a30:g?null:z.a30??null,a7:g?null:z.a7??null,a1:g?null:z.a1??null,t:Date.now(),r:c.rarity||'',...(g?{g:{s:g.s,n:g.n}}:{})});
   rec(o);touch();snap();save();col();return o;
 }
 async function refresh(force){
   if(!S.cards.length||(!force&&S.maj===today()&&S.cards.every(c=>c.g||c.a7!==undefined)))return;
   const ids=[...new Set(S.cards.map(c=>c.id))];let ok=0;$('maj').disabled=true;
-  const work=async()=>{for(let id;id=ids.pop();){mem.delete('cards/'+id);try{const c=await get('cards/'+id);ok++;for(const o of S.cards)if(o.id===id){const z=quote(c,o.v);if(z.p!=null&&!o.g){o.p=z.p;o.a30=z.a30??null;o.a7=z.a7??null;o.a1=z.a1??null;rec(o)}if(c.image)o.image=c.image}}catch{}}};
+  const work=async()=>{for(let id;id=ids.pop();){mem.delete('cards/'+id);try{const c=await get('cards/'+id);ok++;for(const o of S.cards)if(o.id===id){const z=quote(c,o.v);if(z.p!=null&&!o.g){o.p=z.p;o.a30=z.a30??null;o.a7=z.a7??null;o.a1=z.a1??null;rec(o)}o.r=c.rarity||'';if(c.image)o.image=c.image}}catch{}}};
   await Promise.all([1,2,3,4].map(work));$('maj').disabled=false;
   if(ok){S.maj=today();snap();save();col();if(tab==='val')valeur()}
   if(force)toast(ok?'Cotes actualisées':'Pas de connexion à TCGdex');
 }
 
 /* ---------- navigation ---------- */
-const tabs=[['col','s','Cartes'],['liv','k','Livres'],['dec','l','Séries'],['add','v','Ajouter']];
-let tab='col';
+const tabs=[['gal','s','Collection'],['col','e','Estimation'],['liv','k','Livres'],['dec','l','Séries'],['add','v','Ajouter']];
+let tab='gal';
 $('nav').innerHTML=tabs.map(([i,s,n])=>`<button data-go="${i}"><svg class="i"><use href="#${s}"/></svg>${n}</button>`).join('');
 function go(t){
   if(t==='scan')t='add';
-  tab=t;for(const x of['col','liv','dec','add','val'])$('v-'+x).hidden=x!==t;
+  tab=t;for(const x of['gal','col','liv','dec','add','val'])$('v-'+x).hidden=x!==t;
   for(const b of $('nav').children)b.dataset.go===(t==='val'?'col':t)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
-  scrollTo(0,0);({col,liv:livres,dec:discover,add:addView,val:valeur})[t]();
+  if(t==='gal'||t==='col')$('v-'+t).querySelector('.head').after($('remind'));
+  scrollTo(0,0);({gal,col,liv:livres,dec:discover,add:addView,val:valeur})[t]();
 }
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);const c=e.target.closest('[data-card]');if(c)sheet(c.dataset.card,c.dataset.k)});
 
@@ -493,7 +506,7 @@ function col(){
   vitrine();const g2=S.dz===2;$('cgrid').classList.toggle('g2',g2);$('dens').innerHTML=`<svg class="i"><use href="#${g2?'g9':'g4'}"/></svg>`;$('dens').setAttribute('aria-label',g2?'Afficher des cartes plus petites':'Afficher des cartes plus grandes');
   const u=new Set(S.cards.map(c=>c.id)).size,P=[5,10,25,50,100,200,350,500,750,1000,1500,2000,3000,5000,10000],k=P.findIndex(x=>x>u);
   $('goal').hidden=!n||k<0;if(k>=0)$('goal').innerHTML=`<span>${u} carte${u>1?'s':''} différente${u>1?'s':''}</span><span class="bar2"><i style="width:${u/P[k]*100}%"></i></span><span>${P[k]}</span>`;
-  remind();chart();
+  remind();chart();if(tab==='gal')gal();
 }
 /* tendance : écart en % entre la cote et un prix de référence ; null si l'un des deux manque */
 const tpc=(c,b)=>!c.g&&c.p!=null&&b>0?(c.p/b-1)*100:null;
@@ -596,7 +609,7 @@ ${p==null?'':`<div class="stat"><div><b>${eur(z.low)}</b>Prix bas</div><div><b>$
   }
   paint();
 }
-function after(){tab==='col'?col():tab==='liv'?livres():tab==='val'?valeur():tab==='dec'&&setId&&openSet(setId)}
+function after(){tab==='gal'?gal():tab==='col'?col():tab==='liv'?livres():tab==='val'?valeur():tab==='dec'&&setId&&openSet(setId)}
 
 /* ---------- carte en 3D ---------- */
 /* dos dessiné pour l'app : ce n'est pas le dos officiel */
@@ -788,6 +801,28 @@ ${RAR.map(([t,l])=>`<h3>${t}</h3><div class="rl">${l.map(e=>`<div class="ri${hit
   if(back)$('rback').onclick=back;
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-rar]'))raretes()});
+
+/* ---------- premier onglet : la collection, de la plus rare à la plus courante ---------- */
+/* ordre choisi pour l'app, d'après la difficulté à tirer la carte ; il n'existe pas de classement officiel commun à toutes les époques */
+const RO=['mega hyper rare','rare noir blanc','futuristic rare','hyper rare','illustration speciale rare','magnifique rare','secret rare','legende','shiny rare vmax','chromatique ultra rare','mega attack rare','collection classique','shiny rare v','rare holo lv x','rare prime','dresseur full art','high tech rare','ultra rare','pikachu rare','illustration rare','magnifique','radieux rare','shiny rare','holo rare vmax','holo rare vstar','holo rare v','double rare','autre','holo rare','rare holo','rare','promo','peu commune','commune','sans rarete',''];
+const RBIG=RO.indexOf('autre'),ro2=t=>{const i=RO.indexOf(rk(t));return i<0?RBIG:i};
+let rwait=true,rrun=false;const rtry=new Set;
+function gal(){
+  const n=S.cards.reduce((t,c)=>t+c.q,0),M=new Map;$('gnone').hidden=!!n;$('gsub').hidden=!n;
+  for(const c of S.cards){const k=rk(c.r);M.has(k)||M.set(k,[]);M.get(k).push(c)}
+  const wait=S.cards.some(c=>c.r===undefined&&!rtry.has(c.id));
+  $('gsub').textContent=`${n} carte${n>1?'s':''}, les plus rares en premier${wait?'. Lecture des raretés…':''}`;
+  $('gbody').innerHTML=[...M].sort((a,b)=>ro2(a[0])-ro2(b[0])||a[0].localeCompare(b[0])).map(([k,l])=>{
+    const e=rfind(k),q=l.reduce((t,c)=>t+c.q,0),big=ro2(k)<RBIG;
+    return`<div class="rh">${e?`<span class="ry">${e[2]}</span>`:''}<h2>${esc(e?.[1]||l[0].r||(wait?'Rareté en cours de lecture':'Rareté inconnue'))}</h2><span class="soft">${q}</span></div><div class="grid${big?' g2':''}">${l.sort((a,b)=>(b.p||0)-(a.p||0)||b.t-a.t).map(c=>tile(c,{k:c.k,q:c.q,g:c.g,hi:big})).join('')}</div>`}).join('');
+  remind();heal();rares();
+}
+/* les cartes ajoutées avant la version 24 n'ont pas leur rareté : on la lit une fois, puis elle reste enregistrée */
+async function rares(){
+  if(rwait||rrun)return;const ids=[...new Set(S.cards.filter(c=>c.r===undefined&&!rtry.has(c.id)).map(c=>c.id))];if(!ids.length)return;rrun=true;
+  const work=async()=>{for(let id;id=ids.pop();){rtry.add(id);try{const c=await get('cards/'+encodeURIComponent(id));for(const o of S.cards)if(o.id===id)o.r=c.rarity||''}catch{}}};
+  await Promise.all([1,2,3,4].map(work));rrun=false;save();if(tab==='gal')gal();
+}
 
 /* ---------- découvrir ---------- */
 let idx=null,setId=null;
@@ -1159,10 +1194,10 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
   try{const o=JSON.parse(await f.text());if(!Array.isArray(o.cards)||!o.cards.every(c=>c&&typeof c.k==='string'&&typeof c.id==='string'&&typeof c.name==='string'))throw 0;
     let n=0;for(const c of o.cards)if(!S.cards.some(x=>x.k===c.k)){S.cards.push({...c,set:String(c.set||''),q:Math.max(1,+c.q||1),p:typeof c.p==='number'?c.p:null});n++}
     for(const b of Array.isArray(o.books)?o.books:[])if(b?.id&&Array.isArray(b.k)&&!S.books.some(x=>x.id===b.id))S.books.push({id:String(b.id),n:String(b.n),k:b.k.map(String),d:String(b.d||''),e:EM[b.e]||b.e==='carte'?b.e:'etoile',c:Number.isInteger(b.c)?b.c:0,f:b.f===4?4:9});
-    if(!S.vit?.length&&Array.isArray(o.vit))S.vit=o.vit.map(String);if(!S.hist.length&&Array.isArray(o.hist))S.hist=o.hist.filter(h=>typeof h?.v==='number');touch();snap();save();dlg.close();go('col');toast(n+' cartes importées')}catch{toast('Ce fichier n\'est pas une sauvegarde valide')}};
+    if(!S.vit?.length&&Array.isArray(o.vit))S.vit=o.vit.map(String);if(!S.hist.length&&Array.isArray(o.hist))S.hist=o.hist.filter(h=>typeof h?.v==='number');touch();snap();save();dlg.close();go('gal');toast(n+' cartes importées')}catch{toast('Ce fichier n\'est pas une sauvegarde valide')}};
 
 function theme(){document.documentElement.classList.toggle('nuit',S.th==='nuit')}
-theme();go('col');photos();refresh(false);
+theme();go('gal');photos();refresh(false).finally(()=>{rwait=false;rares()});
 }
 </script>
 </body>
