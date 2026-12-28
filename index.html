@@ -54,13 +54,11 @@ nav button[aria-current=page]{background:var(--bg);color:var(--act)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.row input{grid-column:1/-1}
 .none{text-align:center;padding:9vh 20px}.none p{max-width:26em;margin:0 auto 18px}
 </style>
-<style>
-.rh{display:flex;align-items:center;gap:10px;margin:30px 0 14px}.rh h2{margin:0;flex:1}.rh .ry{padding:4px 6px}#gbody .rh:first-child{margin-top:4px}
-</style>
 <section class="view" id="v-gal">
-<div class="head"><h1>Ma collection</h1></div>
+<div class="head"><h1>Ma collection</h1><button class="rnd" id="dens"></button></div>
 <p class="soft sm" id="gsub" role="status"></p>
-<div id="gbody"></div>
+<div id="ctools"><div class="row"><input id="q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans ma collection"><select id="fset" aria-label="Série"></select><select id="sort" aria-label="Trier"><option value="rar">Plus rares</option><option value="new">Plus récentes</option><option value="val">Plus chères</option><option value="name">Nom</option><option value="num">Par série</option></select></div></div>
+<div class="grid" id="cgrid"></div>
 <div class="none" id="gnone"><p class="soft">Scanne ta première carte : elle apparaît ici, les plus rares en premier.</p><button class="btn go" data-go="scan">Scanner une carte</button></div>
 </section>
 
@@ -70,8 +68,6 @@ nav button[aria-current=page]{background:var(--bg);color:var(--act)}
 <div id="vit" role="group" aria-label="Ma vitrine"></div><p class="soft sm" id="vth" hidden></p>
 <div id="sum" role="button" tabindex="0" aria-label="Voir le détail de la valeur"><div><div id="tot">0,00 €</div><p class="soft sm" id="sub"></p></div><svg id="chart" preserveAspectRatio="none" aria-hidden="true"></svg><svg class="i"><use href="#n"/></svg></div>
 <div id="goal" hidden></div>
-<div id="ctools"><div class="ch"><h2>Toutes mes cartes</h2><button class="rnd" id="dens"></button></div><div class="row"><input id="q" type="search" placeholder="Rechercher une carte" aria-label="Rechercher dans ma collection"><select id="fset" aria-label="Série"></select><select id="sort" aria-label="Trier"><option value="new">Plus récentes</option><option value="val">Plus chères</option><option value="name">Nom</option><option value="num">Par série</option></select></div></div>
-<div class="grid" id="cgrid"></div>
 <div class="none" id="cnone"><p class="soft">Scanne ta première carte : elle apparaît ici avec son visuel officiel et sa cote Cardmarket.</p><button class="btn go" data-go="scan">Scanner une carte</button></div>
 </section>
 
@@ -117,7 +113,7 @@ summary{font-size:19px;font-weight:650;padding:14px 0;cursor:pointer}
 <input id="an" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="031/084" aria-label="Numéro ou nom de la carte">
 <p class="soft sm" id="ahelp"></p>
 <div class="two"><button class="btn" id="aph">Prendre une photo</button><button class="btn" id="alive">Caméra en direct</button></div>
-<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><button class="btn" id="im2" style="width:100%;margin-bottom:14px">Importer une collection</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 25</p>
+<button class="btn" id="agal" style="width:100%;margin-bottom:14px">Choisir dans mes photos</button><button class="btn" id="im2" style="width:100%;margin-bottom:14px">Importer une collection</button><p id="as" role="status"></p><div class="box" id="one" hidden></div><div class="grid" id="ag"></div><button class="btn rbtn" data-rar>Aide-mémoire des raretés<svg class="i"><use href="#n"/></svg></button><p class="soft sm">Version 26</p>
 </section>
 <input id="shot" type="file" accept="image/*" capture="environment" hidden>
 
@@ -422,7 +418,7 @@ async function fill(cs,id){if(cs.every(c=>c.image))return cs;const d=await en('s
 const tried=new Set;
 async function card(id){const c=await get('cards/'+encodeURIComponent(id));if(c.image)return c;const f=await en('cards/'+encodeURIComponent(id)).catch(()=>null);return f?.image?{...c,image:f.image}:c}
 async function heal(){let n=0;for(const id of new Set(S.cards.filter(c=>!c.image&&!tried.has(c.sid)).map(c=>c.sid))){tried.add(id);for(const c of await fill(S.cards.filter(c=>c.sid===id&&!c.image),id))if(c.image){for(const o of S.cards)if(o.id===c.id)o.image=c.image;n++}}if(n){save();if(tab==='col'||tab==='gal')col()}}
-const tile=(c,o={})=>`<button class="c ${o.cls||''}" data-card="${esc(c.id)}"${o.k?` data-k="${esc(o.k)}"`:''}>${im(c,o.hi?'high':'low',o.q>1||o.g?`<b>${o.g?esc(o.g.s+' '+o.g.n):''}${o.g&&o.q>1?' ':''}${o.q>1?'×'+o.q:''}</b>`:'')}<div class="l"><span>${esc(c.name)}</span><span class="soft">${esc(c.localId)}</span></div>${o.price!==undefined?`<div class="p">${eur(o.price)}</div>`:''}</button>`;
+const tile=(c,o={})=>`<button class="c ${o.cls||''}" data-card="${esc(c.id)}"${o.k?` data-k="${esc(o.k)}"`:''}>${im(c,'low',o.q>1||o.g?`<b>${o.g?esc(o.g.s+' '+o.g.n):''}${o.g&&o.q>1?' ':''}${o.q>1?'×'+o.q:''}</b>`:'')}<div class="l"><span>${esc(c.name)}</span><span class="soft">${esc(c.localId)}</span></div>${o.price!==undefined?`<div class="p">${eur(o.price)}</div>`:''}</button>`;
 
 /* ---------- données ---------- */
 const KEY='classeur1';let S={cards:[],hist:[],books:[],maj:''};
@@ -494,19 +490,20 @@ function col(){
   const n=S.cards.reduce((t,c)=>t+c.q,0),v=total(),ref=S.cards.filter(c=>c.p&&c.a30),r=ref.reduce((t,c)=>t+c.a30*c.q,0),pc=r?(ref.reduce((t,c)=>t+c.p*c.q,0)/r-1)*100:0;
   $('tot').textContent=eur(v);
   $('sub').innerHTML=n?`${n} carte${n>1?'s':''}${r?` · <span style="color:var(--${pc<0?'down':'up'})">${pc>0?'+':''}${pc.toFixed(1).replace('.',',')} %</span> sur 30 j`:''}`:'Tendance Cardmarket';
-  $('ctools').hidden=!n;$('cnone').hidden=!!n;
+  $('ctools').hidden=$('dens').hidden=$('gsub').hidden=!n;$('cnone').hidden=$('gnone').hidden=!!n;
+  $('gsub').textContent=`${n} carte${n>1?'s':''}${S.cards.some(c=>c.r===undefined&&!rtry.has(c.id))?' · lecture des raretés…':''}`;
   const sets=[...new Set(S.cards.map(c=>c.set))].sort((a,b)=>a.localeCompare(b,'fr')),was=$('fset').value;
   $('fset').innerHTML='<option value="">Toutes séries</option>'+sets.map(s=>`<option>${esc(s)}</option>`).join('');if(sets.includes(was))$('fset').value=was;
-  const q=norm($('q').value),f=$('fset').value,by={new:(a,b)=>b.t-a.t,val:(a,b)=>(b.p||0)-(a.p||0),name:(a,b)=>a.name.localeCompare(b.name,'fr'),num:(a,b)=>a.set.localeCompare(b.set,'fr')||num(a.localId)-num(b.localId)};
+  const q=norm($('q').value),f=$('fset').value,by={rar:(a,b)=>ro2(a.r)-ro2(b.r)||(b.p||0)-(a.p||0)||b.t-a.t,new:(a,b)=>b.t-a.t,val:(a,b)=>(b.p||0)-(a.p||0),name:(a,b)=>a.name.localeCompare(b.name,'fr'),num:(a,b)=>a.set.localeCompare(b.set,'fr')||num(a.localId)-num(b.localId)};
   const l=S.cards.filter(c=>(!f||c.set===f)&&(!q||norm(c.name+' '+c.localId+' '+c.set).includes(q))).sort(by[$('sort').value]);
   const T=c=>tile(c,{k:c.k,q:c.q,g:c.g,price:c.p}),grp=$('sort').value==='num',sx=new Map((idx||[]).flatMap(e=>e.sets).map(x=>[x.id,x]));
   $('sum').hidden=!n;
   $('cgrid').innerHTML=grp?l.map((c,i)=>(i&&l[i-1].sid===c.sid&&l[i-1].set===c.set?'':setBar(sx.get(c.sid)||{id:c.sid,name:c.set}))+T(c)).join(''):l.map(T).join('');
-  if(grp&&!idx)index().then(()=>{if(tab==='col'&&$('sort').value==='num')col()}).catch(()=>{});heal();
+  if(grp&&!idx)index().then(()=>{if(tab==='gal'&&$('sort').value==='num')col()}).catch(()=>{});heal();
   vitrine();const g2=S.dz===2;$('cgrid').classList.toggle('g2',g2);$('dens').innerHTML=`<svg class="i"><use href="#${g2?'g9':'g4'}"/></svg>`;$('dens').setAttribute('aria-label',g2?'Afficher des cartes plus petites':'Afficher des cartes plus grandes');
   const u=new Set(S.cards.map(c=>c.id)).size,P=[5,10,25,50,100,200,350,500,750,1000,1500,2000,3000,5000,10000],k=P.findIndex(x=>x>u);
   $('goal').hidden=!n||k<0;if(k>=0)$('goal').innerHTML=`<span>${u} carte${u>1?'s':''} différente${u>1?'s':''}</span><span class="bar2"><i style="width:${u/P[k]*100}%"></i></span><span>${P[k]}</span>`;
-  remind();chart();if(tab==='gal')gal();
+  remind();chart();
 }
 /* tendance : écart en % entre la cote et un prix de référence ; null si l'un des deux manque */
 const tpc=(c,b)=>!c.g&&c.p!=null&&b>0?(c.p/b-1)*100:null;
@@ -805,18 +802,9 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-rar]'))raretes(
 /* ---------- premier onglet : la collection, de la plus rare à la plus courante ---------- */
 /* ordre choisi pour l'app, d'après la difficulté à tirer la carte ; il n'existe pas de classement officiel commun à toutes les époques */
 const RO=['mega hyper rare','rare noir blanc','futuristic rare','hyper rare','illustration speciale rare','magnifique rare','secret rare','legende','shiny rare vmax','chromatique ultra rare','mega attack rare','collection classique','shiny rare v','rare holo lv x','rare prime','dresseur full art','high tech rare','ultra rare','pikachu rare','illustration rare','magnifique','radieux rare','shiny rare','holo rare vmax','holo rare vstar','holo rare v','double rare','autre','holo rare','rare holo','rare','promo','peu commune','commune','sans rarete',''];
-const RBIG=RO.indexOf('autre'),ro2=t=>{const i=RO.indexOf(rk(t));return i<0?RBIG:i};
+const ro2=t=>{const i=RO.indexOf(rk(t));return i<0?RO.indexOf('autre'):i};
 let rwait=true,rrun=false;const rtry=new Set;
-function gal(){
-  const n=S.cards.reduce((t,c)=>t+c.q,0),M=new Map;$('gnone').hidden=!!n;$('gsub').hidden=!n;
-  for(const c of S.cards){const k=rk(c.r);M.has(k)||M.set(k,[]);M.get(k).push(c)}
-  const wait=S.cards.some(c=>c.r===undefined&&!rtry.has(c.id));
-  $('gsub').textContent=`${n} carte${n>1?'s':''}, les plus rares en premier${wait?'. Lecture des raretés…':''}`;
-  $('gbody').innerHTML=[...M].sort((a,b)=>ro2(a[0])-ro2(b[0])||a[0].localeCompare(b[0])).map(([k,l])=>{
-    const e=rfind(k),q=l.reduce((t,c)=>t+c.q,0),big=ro2(k)<RBIG;
-    return`<div class="rh">${e?`<span class="ry">${e[2]}</span>`:''}<h2>${esc(e?.[1]||l[0].r||(wait?'Rareté en cours de lecture':'Rareté inconnue'))}</h2><span class="soft">${q}</span></div><div class="grid${big?' g2':''}">${l.sort((a,b)=>(b.p||0)-(a.p||0)||b.t-a.t).map(c=>tile(c,{k:c.k,q:c.q,g:c.g,hi:big})).join('')}</div>`}).join('');
-  remind();heal();rares();
-}
+function gal(){col();rares()}
 /* les cartes ajoutées avant la version 24 n'ont pas leur rareté : on la lit une fois, puis elle reste enregistrée */
 async function rares(){
   if(rwait||rrun)return;const ids=[...new Set(S.cards.filter(c=>c.r===undefined&&!rtry.has(c.id)).map(c=>c.id))];if(!ids.length)return;rrun=true;
